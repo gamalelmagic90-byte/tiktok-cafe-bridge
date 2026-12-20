@@ -114,7 +114,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(SIM[sim[1]]()));
   }
-  if (req.url === '/' || req.url === '/control') {
+  if (req.url === '/' || req.url === '/cafe') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(fs.readFileSync(path.join(__dirname, 'public', 'cafe.html')));
+  }
+  if (req.url === '/control') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(fs.readFileSync(path.join(__dirname, 'public', 'control.html')));
   }

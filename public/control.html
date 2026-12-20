@@ -1,0 +1,20 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<title>لوحة تحكم كافيه TikTok</title>
+<style>body{background:#0b1026;color:#fff8ec;font-family:system-ui;text-align:center;padding:24px}
+button{background:#ff5a36;color:#fff;border:0;border-radius:14px;padding:14px 20px;margin:6px;font-size:17px;cursor:pointer}
+#log{text-align:right;max-width:640px;margin:20px auto;background:#151b3d;border-radius:14px;padding:16px;min-height:120px;white-space:pre-wrap}</style>
+<h1>☕ كافيه TikTok 3D — لوحة التحكم</h1>
+<p>جرّب أحداث البث من هنا قبل ما تطلع لايف. الكافيه بيستقبلها على طول.</p>
+<button onclick="sim('join')">دخول مشاهد</button>
+<button onclick="sim('rose')">🌹 وردة</button>
+<button onclick="sim('spotlight')">💃 رقصة وسبوت لايت</button>
+<button onclick="sim('vip')">🚗 VIP</button>
+<button onclick="sim('dj')">🌌 استحواذ DJ</button>
+<button onclick="sim('castle')">🦁 الأسد / القلعة</button>
+<div id="log">مستني أحداث…</div>
+<script>
+const log=document.getElementById('log');
+function sim(n){fetch('/simulate/'+n,{method:'POST'})}
+new EventSource('/events').onmessage=e=>{const d=JSON.parse(e.data);
+ log.textContent=(d.type+' '+(d.user||'')+' '+(d.gift||'')+' '+(d.coins||''))+'\n'+log.textContent;}
+</script></html>

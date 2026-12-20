@@ -1,14 +1,1 @@
-{
-  "name": "tiktok-cafe-bridge",
-  "version": "1.0.0",
-  "private": true,
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node server.js" }
-}
-
-
-
-
-
-
-
+{"dependencies":{"tiktok-live-connector":"^2.6.0"},"description":"TikTok LIVE events bridge for the 3D cafe (read-only, username only)","engines":{"node":">=18"},"name":"tiktok-cafe-bridge","private":true,"scripts":{"simulate":"node server.js","start":"node server.js"},"version":"1.0.0"}

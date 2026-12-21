@@ -179,6 +179,12 @@
     text-shadow: 0 1px 4px rgba(0,0,0,.85); white-space: nowrap;
   }
   .gift-menu-row .gm-fx::before { content: "· "; color: rgba(255,255,255,.65); }
+  .gift-menu-row .gm-coins {
+    font-size: 10px; font-weight: 900; color: #3a2400; white-space: nowrap;
+    background: linear-gradient(140deg, #ffd94d, #ff9a3d);
+    border-radius: 999px; padding: 0 6px; line-height: 1.55;
+    font-variant-numeric: tabular-nums; direction: ltr;
+  }
   .gift-menu-row.flash {
     background: rgba(255,205,64,.34);
     box-shadow: 0 0 0 1.5px rgba(255,205,64,.8), 0 4px 16px rgba(0,0,0,.45);
@@ -190,14 +196,74 @@
     .gift-menu-row svg { width: 16px; height: 16px; }
     .gift-menu-row .gm-gift { font-size: 10px; }
     .gift-menu-row .gm-fx { font-size: 9px; }
+    .gift-menu-row .gm-coins { font-size: 9px; padding: 0 5px; }
   }
   @media (min-width: 900px) {
     #giftMenu { top: 15%; inset-inline-start: 14px; }
     .gift-menu-row svg { width: 22px; height: 22px; }
     .gift-menu-row .gm-gift { font-size: 12.5px; max-width: 130px; }
     .gift-menu-row .gm-fx { font-size: 11.5px; }
+    .gift-menu-row .gm-coins { font-size: 11px; }
   }
   body.mode-viewer #giftBanner.show { opacity: 1; transform: none; }
+  /* movements list on the viewer screen: movement name + its number only.
+     Small and translucent, 8 at a time, pages rotate gently — no clutter. */
+  #moveMenu {
+    position: fixed; z-index: 24; top: 14%; inset-inline-end: 7px;
+    display: none; flex-direction: column; gap: 1px;
+    background: rgba(10,7,26,.52); border: 1px solid rgba(255,255,255,.13);
+    border-radius: 14px; padding: 5px 6px; pointer-events: none;
+    max-width: 44vw;
+  }
+  body.mode-viewer #moveMenu { display: flex; }
+  body.mode-viewer #moveMenu.hidden { display: none; }
+  .move-menu-head {
+    font-size: 10px; font-weight: 900; color: #9ff5f1; text-align: center;
+    padding: 1px 4px 3px; text-shadow: 0 1px 4px rgba(0,0,0,.85);
+  }
+  .move-menu-row {
+    display: flex; align-items: center; gap: 5px;
+    padding: 2px 5px; border-radius: 9px;
+    transition: background .3s, transform .3s, opacity .45s;
+  }
+  .move-menu-row .mm-num {
+    flex: none; min-width: 19px; text-align: center;
+    font-size: 10.5px; font-weight: 900; color: #04222b;
+    background: linear-gradient(140deg, #25f4ee, #0e9db8);
+    border-radius: 999px; padding: 0 5px; line-height: 1.55;
+    font-variant-numeric: tabular-nums; direction: ltr;
+  }
+  .move-menu-row .mm-name {
+    font-size: 11px; font-weight: 900; color: #fff; white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0,0,0,.85);
+    overflow: hidden; text-overflow: ellipsis; max-width: 104px;
+  }
+  .move-menu-row.flash {
+    background: rgba(37,244,238,.34);
+    box-shadow: 0 0 0 1.5px rgba(37,244,238,.85), 0 4px 16px rgba(0,0,0,.45);
+    transform: scale(1.07);
+  }
+  .move-menu-dots { display: flex; gap: 4px; justify-content: center; padding-top: 3px; }
+  .move-menu-dots i {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,.35); transition: background .3s, transform .3s;
+  }
+  .move-menu-dots i.on { background: #25f4ee; transform: scale(1.35); }
+  @media (max-height: 560px) {
+    #moveMenu { top: 9%; padding: 4px 5px; }
+    .move-menu-row { padding: 1px 4px; }
+    .move-menu-row .mm-name { font-size: 10px; }
+    .move-menu-row .mm-num { font-size: 9.5px; min-width: 17px; }
+  }
+  @media (min-width: 900px) {
+    #moveMenu { top: 15%; inset-inline-end: 14px; }
+    .move-menu-row .mm-name { font-size: 12.5px; max-width: 140px; }
+    .move-menu-row .mm-num { font-size: 11.5px; }
+    .move-menu-head { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .move-menu-row { transition: none; }
+  }
   #exitCorner {
     position: fixed; z-index: 40;
     top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-start: 10px;
@@ -277,7 +343,7 @@
   .gift .gcost { font-size: 11.5px; font-weight: 800; color: #ffd94d; font-variant-numeric: tabular-nums; }
   .gift.big { border-color: rgba(255,205,64,.65); background: linear-gradient(165deg, rgba(255,205,64,.28), rgba(254,44,85,.16)); }
 
-  #storeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #storeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 42dvh; overflow-y: auto; padding-inline-end: 2px; }
   .outfit {
     border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 10px 8px;
     background: rgba(255,255,255,.06); color: #fff; text-align: center;
@@ -534,6 +600,7 @@
 </nav>
 
 <div id="giftMenu" aria-label="قائمة الهدايا وتأثيرها"></div>
+<div id="moveMenu" aria-label="الحركات وأرقامها"></div>
 <div id="giftBanner" aria-live="polite"></div>
 <div id="chatFeed" aria-live="off"></div>
 <div id="announce" aria-live="polite"></div>
@@ -583,12 +650,13 @@
 
     <div class="tabpage" id="page-gifts">
       <div class="host-scroll">
-        <p class="host-section-title">ربط الهدايا بالتأثيرات — بالاسم مش بالعملات</p>
+        <p class="host-section-title">الهدايا صغيرة في الأول — أرقام بسيطة تتدرج</p>
         <div id="giftEditList"></div>
-        <p class="store-note">كل تأثير مربوط باسم هدية معينة من تيك توك: اكتب اسم الهدية زي ما بيظهر في اللايف (مثال Money Gun لمسدس الشرار)، وجنبه أسماء بديلة مفصولة بفاصلة لو الاسم بييجي بصيغ مختلفة. عدد العملات مش بيحدد التأثير خالص — بيتحسب معلومة بس. أي تعديل بيتنفذ على طول عندك وعلى شاشة المشاهدين، وزرار «تجربة» بيوريك شكل الهدية قبل اللايف.</p>
-        <p class="host-section-title">أكواد الشات — المشاهد يكتب الكود فيحصل التفاعل</p>
+        <p class="store-note">البداية بأرخص هدايا تيك توك عشان أي مشاهد يقدر يبعت من أول لايف: وردة 1، قلب أصابع 5، روزا 10، دونات 30، قلب اليدين 100 لمسدس الشرار، نظارة 199 لمقعد VIP، مسدس فلوس 500 للـ DJ، ومجرة 1000 للكافيه كله. كل تأثير مربوط باسم الهدية نفسها: اكتب اسمها زي ما بيظهر في اللايف، وجنبه أسماء بديلة مفصولة بفاصلة، وعدّل رقم العملات اللي بيظهر جنبها على شاشة المشاهدين لو غيّرت الهدية. الهدايا الكبيرة القديمة (الأسد، الكون، السيارة) لسه شغالة كبدائل لنفس التأثيرات الكبيرة. أي تعديل بيتنفذ على طول عندك وعلى شاشة المشاهدين، وزرار «تجربة» بيوريك شكل الهدية قبل اللايف.</p>
+        <p class="host-section-title">الحركات وأرقامها — المشاهد يكتب الرقم بس</p>
+        <div class="host-row"><button class="test-btn" id="moveMenuToggleBtn">قائمة الحركات على شاشة المشاهدين: شغالة</button></div>
         <div id="commandEditList"></div>
-        <p class="store-note">حط الأكواد دي في تعليق مثبّت في اللايف. المشاهد يقدر يكتب كمان: «ارقص» «اقعد» «قوم» «هات قهوة» «روح ترابيزة ٥» — كل واحد يتحكم في شخصيته بس، وعلى شاشة المشاهدين بيظهر نوع التفاعل بس.</p>
+        <p class="store-note">على شاشة المشاهدين بتظهر قائمة صغيرة فيها اسم كل حركة وجنبه رقمها بس، وبتتبدل على صفحات عشان ما تزحمش اللايف. المشاهد يكتب رقم الحركة بس في الشات فشخصيته هو تنفذها على طول. عدّل اسم أي حركة أو رقمها، أو اقفلها، أو اخفي القائمة كلها من الزرار اللي فوق — وكل تعديل بيوصل لشاشة المشاهدين. ولسه شغال كمان: «روح ترابيزة ٥» و«هات قهوة» و«روح الدي جي».</p>
         <p class="host-section-title">أوامر الحركة — «روح كذا»</p>
         <div id="placeEditList"></div>
         <p class="store-note">المشاهد يكتب «روح الدي جي» أو «روح الترابيزة» فشخصيته تمشي للمكان. عدّل اسم المكان والكلمات اللي بتودّي له، مفصولة بفاصلة.</p>
@@ -645,7 +713,7 @@
     </div>
 
     <div class="tabpage" id="page-store">
-      <p class="store-note">غيّر لبس شخصيتك الواقفة في نص الممر — رصيدك <b id="wallet" style="color:#ffd94d">600</b> عملة. اللبس اللي اشتريته بيبقى بتاعك على طول.</p>
+      <p class="store-note">غيّر لبس شخصيتك الواقفة في نص الممر — رصيدك <b id="wallet" style="color:#ffd94d">2000</b> عملة. اللبس اللي اشتريته بيبقى بتاعك على طول.</p>
       <div id="storeGrid"></div>
     </div>
 
@@ -748,28 +816,52 @@ function initCafe() {
        Each effect names the exact gift that triggers it; the host can
        rebind any gift name (plus aliases) from his panel. Coins are
        only recorded as information (totals / ranking). */
+    /* small numbers first: the cheapest real TikTok gifts, gently rising
+       (1 / 5 / 10 / 30 / 100 / 199 / 500 / 1000 coins) so any viewer can
+       send one from the very first live. coins is the gift's real TikTok
+       price, shown next to it on the viewer screen; the gift NAME still
+       decides the effect. The old big gifts stay as aliases so a Lion /
+       Universe / Sports Car still triggers its big effect. */
     tiers: {
-      drink:     { label: "مشروب وكونفيتي",         short: "مشروب",      gift: "Rose",           aliases: "وردة,الوردة,rose" },
-      outfit:    { label: "تغيير لبس",              short: "تغيير لبس",  gift: "Sunglasses",     aliases: "نظارة,نظارة شمس,sunglasses,shades" },
-      table:     { label: "ترقية طاولة",            short: "طاولة أحسن", gift: "Perfume",        aliases: "عطر,برفان,perfume,قهوة,coffee" },
-      spotlight: { label: "رقصة وسبوت لايت",        short: "رقصة وسبوت", gift: "Hand Hearts",    aliases: "قلب,قلوب,ايد قلب,hand hearts,heart" },
-      spark:     { label: "مسدس شرار — نافورة شرار", short: "مسدس شرار", gift: "Money Gun",      aliases: "مسدس فلوس,مسدس الشرار,money gun,spark gun" },
-      vip:       { label: "مقعد VIP مؤقت",          short: "مقعد VIP",   gift: "Sports Car",     aliases: "سيارة,عربية,سيارة رياضية,sports car,car" },
-      dj:        { label: "استحواذ على الـ DJ",     short: "استحواذ DJ", gift: "Lion",           aliases: "الأسد,اسد,lion" },
-      castle:    { label: "الكافيه كله باسم الداعم", short: "الكافيه كله", gift: "TikTok Universe", aliases: "الكون,يونيفرس,قلعة,القلعة,tiktok universe,universe,castle" }
+      drink:     { label: "مشروب وكونفيتي",         short: "مشروب",      gift: "Rose",         coins: 1,    aliases: "وردة,الوردة,rose,gg,heart me,قلب صغير" },
+      outfit:    { label: "تغيير لبس",              short: "تغيير لبس",  gift: "Finger Heart", coins: 5,    aliases: "قلب الأصابع,قلب اصابع,finger heart" },
+      table:     { label: "ترقية طاولة",            short: "طاولة أحسن", gift: "Rosa",         coins: 10,   aliases: "روزا,rosa,perfume,عطر,برفان" },
+      spotlight: { label: "رقصة وسبوت لايت",        short: "رقصة وسبوت", gift: "Doughnut",     coins: 30,   aliases: "دونات,دوناتس,doughnut,donut" },
+      spark:     { label: "مسدس شرار — نافورة شرار", short: "مسدس شرار", gift: "Hand Hearts",  coins: 100,  aliases: "قلب اليدين,ايد قلب,hand heart,hand hearts,confetti,كونفيتي" },
+      vip:       { label: "مقعد VIP مؤقت",          short: "مقعد VIP",   gift: "Sunglasses",   coins: 199,  aliases: "نظارة,نظارة شمس,sunglasses,shades,sports car,سيارة رياضية,عربية" },
+      dj:        { label: "استحواذ على الـ DJ",     short: "استحواذ DJ", gift: "Money Gun",    coins: 500,  aliases: "مسدس فلوس,money gun,lion,الأسد,اسد" },
+      castle:    { label: "الكافيه كله باسم الداعم", short: "الكافيه كله", gift: "Galaxy",       coins: 1000, aliases: "مجرة,galaxy,tiktok universe,universe,الكون,يونيفرس,قلعة,القلعة,castle" }
     },
+    movesOn: true, /* movements list (name + number) on the viewer screen */
+    /* every movement has a number: the viewer writes ONLY the number in
+       chat and their own character performs it. The viewer list shows
+       the movement name and its number, nothing else. */
     commands: {
-      dance:  { label: "رقص",       code: "!رقص",   on: true },
-      wave:   { label: "سلام",      code: "!سلام",  on: true },
-      clap:   { label: "تصفيق",     code: "!تصفيق", on: true },
-      spark:  { label: "شرار صغير", code: "!شرار",  on: true },
-      hearts: { label: "قلوب",      code: "!قلب",   on: true },
-      coffee: { label: "قهوة",      code: "!قهوة",  on: true },
-      spin:   { label: "لفة",       code: "!لف",    on: true },
-      jump:   { label: "نطة",       code: "!نط",    on: true },
-      sit:    { label: "جلوس",      code: "!اقعد",  on: true },
-      stand:  { label: "قيام",      code: "!قوم",   on: true },
-      order:  { label: "طلب",       code: "!هات",   on: true }
+      dance:      { label: "رقص",          num: 1,  on: true },
+      wave:       { label: "سلام",         num: 2,  on: true },
+      clap:       { label: "تصفيق",        num: 3,  on: true },
+      jump:       { label: "نطة",          num: 4,  on: true },
+      spin:       { label: "لفة",          num: 5,  on: true },
+      hearts:     { label: "قلوب",         num: 6,  on: true },
+      spark:      { label: "شرار",         num: 7,  on: true },
+      coffee:     { label: "قهوة",         num: 8,  on: true },
+      sit:        { label: "اقعد",         num: 9,  on: true },
+      stand:      { label: "قوم",          num: 10, on: true },
+      bow:        { label: "انحناءة",      num: 11, on: true },
+      salute:     { label: "تحية",         num: 12, on: true },
+      laugh:      { label: "ضحكة",         num: 13, on: true },
+      thumbs:     { label: "لايك",         num: 14, on: true },
+      heartHands: { label: "قلب بالإيدين", num: 15, on: true },
+      dab:        { label: "داب",          num: 16, on: true },
+      robot:      { label: "روبوت",        num: 17, on: true },
+      disco:      { label: "ديسكو",        num: 18, on: true },
+      shuffle:    { label: "شافل",         num: 19, on: true },
+      kick:       { label: "ركلة",         num: 20, on: true },
+      punch:      { label: "ملاكمة",       num: 21, on: true },
+      stretch:    { label: "تمدد",         num: 22, on: true },
+      selfie:     { label: "سيلفي",        num: 23, on: true },
+      celebrate:  { label: "احتفال",       num: 24, on: true },
+      order:      { label: "طلب مشروب",    num: 25, on: true }
     },
     places: {
       dj:    { label: "الدي جي",       aliases: "دي جي,الديجي,dj,المسرح,الشاشة", on: true },
@@ -831,13 +923,17 @@ function initCafe() {
   /* ================= Renderer / scene ================= */
   var stage = $("stage"), sceneEl = $("scene");
   var isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 760;
-  var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 1.6));
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  /* crisp edges without stutter: start sharp, adapt down only if the
+     phone cannot hold the frame rate (see the main loop) */
+  var pixelRatioCap = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 2 : 2);
+  var pixelRatioNow = pixelRatioCap;
+  renderer.setPixelRatio(pixelRatioNow);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.18;
   sceneEl.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
@@ -863,7 +959,7 @@ function initCafe() {
     envPanel(0xffd94d, 1.8, 10, 4, 0, 3, -8, 0);              /* golden stage */
     envPanel(0x3a2a6e, 1.2, 12, 8, 0, -4, 0, 0, -Math.PI / 2);/* floor bounce */
     scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.5;
+    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.65;
     pmrem.dispose();
   } catch (e) { /* lights below still carry the scene */ }
 
@@ -891,18 +987,18 @@ function initCafe() {
 
 
   /* ================= Lights ================= */
-  scene.add(new THREE.HemisphereLight(0x9a86ff, 0x241335, 0.5));
-  scene.add(new THREE.AmbientLight(0xffe6c4, 0.12));
+  scene.add(new THREE.HemisphereLight(0xb7a6ff, 0x2a183d, 0.62));
+  scene.add(new THREE.AmbientLight(0xffe6c4, 0.16));
 
   var keySpot = new THREE.SpotLight(0xfff1d6, 260, 60, 0.85, 0.55, 1.6);
   keySpot.position.set(0, 11, 6);
   keySpot.target.position.set(0, 0, -6);
   keySpot.castShadow = true;
-  var shadowRes = 1024;
+  var shadowRes = isSmallScreen ? 1536 : 2048;
   keySpot.shadow.mapSize.set(shadowRes, shadowRes);
   keySpot.shadow.bias = -0.0003;
   keySpot.shadow.normalBias = 0.025;
-  keySpot.shadow.radius = 5;
+  keySpot.shadow.radius = 7;
   keySpot.shadow.camera.near = 3;
   keySpot.shadow.camera.far = 32;
   scene.add(keySpot, keySpot.target);
@@ -916,6 +1012,12 @@ function initCafe() {
   var warmLight = new THREE.PointLight(0xffb45e, 55, 30, 1.8);
   warmLight.position.set(0, 5, 10);
   scene.add(warmLight);
+  var fillLight = new THREE.DirectionalLight(0xfff3e0, 0.55);
+  fillLight.position.set(6, 9, 14);
+  scene.add(fillLight);
+  var rimLight = new THREE.DirectionalLight(0xbfe8ff, 0.4);
+  rimLight.position.set(-8, 7, -12);
+  scene.add(rimLight);
   var giftLight = new THREE.PointLight(0xffd94d, 0, 26, 1.7);
   giftLight.position.set(0, 4.5, -6);
   scene.add(giftLight);
@@ -924,15 +1026,20 @@ function initCafe() {
   var matCache = {};
   function mat(color, rough, metal) {
     var k = color + "|" + (rough == null ? 0.75 : rough) + "|" + (metal || 0);
-    if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({
-      color: color, roughness: rough == null ? 0.75 : rough, metalness: metal || 0
-    });
+    if (!matCache[k]) {
+      matCache[k] = new THREE.MeshStandardMaterial({
+        color: color, roughness: rough == null ? 0.72 : rough, metalness: metal || 0
+      });
+      matCache[k].envMapIntensity = 0.55;
+    }
     return matCache[k];
   }
   function ownMat(color, rough, metal) {
-    return new THREE.MeshStandardMaterial({
-      color: color, roughness: rough == null ? 0.7 : rough, metalness: metal || 0
+    var m = new THREE.MeshStandardMaterial({
+      color: color, roughness: rough == null ? 0.68 : rough, metalness: metal || 0
     });
+    m.envMapIntensity = 0.5;
+    return m;
   }
   function emissiveMat(color, intensity) {
     return new THREE.MeshStandardMaterial({
@@ -948,22 +1055,30 @@ function initCafe() {
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
+  var boxGeoCache = {};
   function box(w, h, d, material, x, y, z, parent) {
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    var bk = w + "|" + h + "|" + d;
+    if (!boxGeoCache[bk]) {
+      var radius = Math.min(0.045, Math.min(w, h, d) * 0.22);
+      boxGeoCache[bk] = (THREE.RoundedBoxGeometry && radius > 0.004)
+        ? new THREE.RoundedBoxGeometry(w, h, d, 2, radius)
+        : new THREE.BoxGeometry(w, h, d);
+    }
+    var m = new THREE.Mesh(boxGeoCache[bk], material);
     m.position.set(x || 0, y || 0, z || 0);
     m.castShadow = true; m.receiveShadow = true;
     (parent || scene).add(m);
     return m;
   }
   function cyl(rt, rb, h, material, x, y, z, parent, seg) {
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 20), material);
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 28), material);
     m.position.set(x || 0, y || 0, z || 0);
     m.castShadow = true; m.receiveShadow = true;
     (parent || scene).add(m);
     return m;
   }
   function sph(r, material, x, y, z, parent) {
-    var m = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), material);
+    var m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), material);
     m.position.set(x || 0, y || 0, z || 0);
     m.castShadow = true;
     (parent || scene).add(m);
@@ -1575,18 +1690,21 @@ function initCafe() {
   var SKINS = [0xffdbb8, 0xf6cf9f, 0xf2c79b, 0xe8b384, 0xe0ac7e, 0xd69a68,
     0xc98a5a, 0xb97a4e, 0xa96f42, 0x96603a, 0x8a5632, 0x74452a];
   var OUTFIT_COLORS = [0x1c2a6e, 0x7a0f2e, 0x0e5e63, 0x3b0764, 0x8a5a2b, 0x14532d,
-    0xb5179e, 0xd97706, 0x334155, 0x9f1239, 0x155e75, 0x5b21b6];
+    0xb5179e, 0xd97706, 0x334155, 0x9f1239, 0x155e75, 0x5b21b6,
+    0xfe2c55, 0x0ea5b7, 0xf59e0b, 0x65a30d, 0xdb2777, 0x2563eb,
+    0x9333ea, 0x0f766e, 0xb45309, 0xbe123c, 0x1d4ed8, 0x4d7c0f,
+    0xf7f3ea, 0x111827, 0x7c2d12, 0x365314];
   var HAIR_COLORS = [0x14100c, 0x1d130c, 0x2b1a10, 0x3d2412, 0x4a2c14, 0x5d3a1a, 0x111111];
   var people = []; // animated registry
 
   var geoCache = {};
   function capsule(r, len) {
     var k = "c" + r + "|" + len;
-    if (!geoCache[k]) geoCache[k] = new THREE.CapsuleGeometry(r, len, 5, 12);
+    if (!geoCache[k]) geoCache[k] = new THREE.CapsuleGeometry(r, len, 6, 18);
     return geoCache[k];
   }
-  var unitSphere = new THREE.SphereGeometry(1, 20, 14);
-  var unitSphereLow = new THREE.SphereGeometry(1, 12, 9);
+  var unitSphere = new THREE.SphereGeometry(1, 28, 20);
+  var unitSphereLow = new THREE.SphereGeometry(1, 18, 13);
   var unitBox = new THREE.BoxGeometry(1, 1, 1);
   /* shared fabric weave bump + ghutra check + blob shadow */
   var fabricBump = canvasTex(128, 128, function (g, w, h) {
@@ -1598,15 +1716,65 @@ function initCafe() {
   });
   fabricBump.wrapS = fabricBump.wrapT = THREE.RepeatWrapping;
   fabricBump.repeat.set(6, 6);
-  var ghutraCheckTex = canvasTex(128, 128, function (g, w, h) {
-    g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "rgba(178,34,52,.85)";
-    for (var i = 0; i < w; i += 16) { g.fillRect(i, 0, 3, h); g.fillRect(0, i, w, 3); }
-    g.fillStyle = "rgba(178,34,52,.35)";
-    for (var j = 8; j < w; j += 16) { g.fillRect(j, 0, 1, h); g.fillRect(0, j, w, 1); }
-  });
+  /* red shemagh: fine woven check like the reference, not coarse blocks */
+  function drawShemaghCheck(g, w, h) {
+    g.fillStyle = "#faf6ee"; g.fillRect(0, 0, w, h);
+    for (var y = 0; y < h; y += 16) for (var x = 0; x < w; x += 16) {
+      var odd = ((x + y) / 16) % 2 === 0;
+      g.fillStyle = odd ? "rgba(178,34,52,.92)" : "rgba(178,34,52,.16)";
+      g.fillRect(x + 2, y + 2, 5, 5); g.fillRect(x + 9, y + 9, 5, 5);
+      g.fillStyle = "rgba(140,20,40,.55)";
+      g.fillRect(x, y + 7, 16, 2); g.fillRect(x + 7, y, 2, 16);
+    }
+  }
+  var ghutraCheckTex = canvasTex(256, 256, drawShemaghCheck);
   ghutraCheckTex.wrapS = ghutraCheckTex.wrapT = THREE.RepeatWrapping;
-  ghutraCheckTex.repeat.set(3, 3);
+  ghutraCheckTex.repeat.set(4, 4);
+  /* shemagh shoulder drape: check field with the woven border stripes */
+  var shemaghDrapeTex = canvasTex(256, 512, function (g, w, h) {
+    drawShemaghCheck(g, w, h);
+    g.fillStyle = "rgba(178,34,52,.95)";
+    g.fillRect(0, 0, 14, h); g.fillRect(w - 14, 0, 14, h);
+    g.fillRect(24, 0, 5, h); g.fillRect(w - 29, 0, 5, h);
+    g.fillRect(0, h - 34, w, 12); g.fillRect(0, h - 52, w, 5);
+    g.fillStyle = "rgba(250,246,238,.9)";
+    for (var i = 0; i < w; i += 18) { g.fillRect(i + 4, h - 30, 8, 4); }
+  });
+  var shemaghDrapeMat = new THREE.MeshStandardMaterial({
+    map: shemaghDrapeTex, roughness: 0.82, side: THREE.DoubleSide,
+    bumpMap: fabricBump, bumpScale: 0.08
+  });
+  shemaghDrapeMat.envMapIntensity = 0.35;
+  /* soft vertical cloth folds for robes/thobes */
+  var foldBump = canvasTex(256, 128, function (g, w, h) {
+    for (var x = 0; x < w; x++) {
+      var v = 128 + Math.round(Math.sin(x / w * Math.PI * 14) * 34 +
+        Math.sin(x / w * Math.PI * 5 + 1.3) * 22);
+      g.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+      g.fillRect(x, 0, 1, h);
+    }
+  });
+  foldBump.wrapS = foldBump.wrapT = THREE.RepeatWrapping;
+  foldBump.repeat.set(2, 1);
+  /* tapered, gently waving cloth panel (shemagh/hijab/hair drapes) */
+  var drapeGeo = new THREE.PlaneGeometry(0.36, 0.95, 8, 10);
+  (function shapeDrape() {
+    var pos = drapeGeo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), y = pos.getY(i);
+      var v = (y + 0.475) / 0.95; /* 0 bottom, 1 top */
+      pos.setX(i, x * (0.72 + v * 0.38));
+      pos.setZ(i, Math.sin(v * 5.2 + x * 9) * 0.018 * (1.1 - v) + (1 - v) * (1 - v) * 0.05);
+    }
+    drapeGeo.computeVertexNormals();
+  })();
+  /* smooth lathe robe profile: fitted waist flaring to a soft hem */
+  var robeGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0.001, -0.47), new THREE.Vector2(0.29, -0.465),
+    new THREE.Vector2(0.345, -0.38), new THREE.Vector2(0.335, -0.18),
+    new THREE.Vector2(0.30, 0.05), new THREE.Vector2(0.26, 0.28),
+    new THREE.Vector2(0.235, 0.46)
+  ], 30);
   var blobTex = canvasTex(128, 128, function (g) {
     var grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
     grad.addColorStop(0, "rgba(0,0,0,.55)");
@@ -1619,8 +1787,8 @@ function initCafe() {
 
   function fabricMat(color, rough) {
     var m = ownMat(color, rough == null ? 0.82 : rough);
-    m.bumpMap = fabricBump; m.bumpScale = 0.6;
-    m.envMapIntensity = 0.3;
+    m.bumpMap = fabricBump; m.bumpScale = 0.14; /* soft weave, not chunky */
+    m.envMapIntensity = 0.42;
     return m;
   }
 
@@ -1657,22 +1825,28 @@ function initCafe() {
       : age === "middle" && Math.random() < 0.4 ? pick([0x6e6258, 0x4a4038, 0x8a8078])
       : gender === "f" && Math.random() < 0.22 ? pick([0x5d3a1a, 0x7a4a22, 0x2b1a10, 0x8a5a2b])
       : pick(HAIR_COLORS));
-    var hasBeard = gender === "m" && age !== "young" &&
-      Math.random() < (archetype === "gulf" ? 0.62 : 0.38);
+    var hasBeard = gender === "m" &&
+      Math.random() < (archetype === "gulf" ? 0.78 : age === "young" ? 0.3 : 0.45);
     var hasMustache = gender === "m" && !hasBeard && age !== "young" && Math.random() < 0.3;
     var glasses = Math.random() < (age === "older" ? 0.45 : age === "middle" ? 0.22 : 0.08);
     var heightF = (gender === "f" ? rand(0.92, 1.0) : rand(0.96, 1.06)) * (age === "older" ? 0.97 : 1);
-    var buildF = rand(0.88, 1.16) * (age === "middle" || age === "older" ? rand(1, 1.12) : 1);
+    var buildF = rand(0.85, 1.07) * (age === "middle" || age === "older" ? rand(1, 1.1) : 1);
     var shoulderW = (gender === "f" ? 0.9 : 1.02) * buildF;
     var hipW = (gender === "f" ? 1.06 : 0.94) * buildF;
 
     var PALETTES = {
-      thobe: [0xf7f3ea, 0xf7f3ea, 0xefe6d4, 0xe8e2d4, 0xd9dee6, 0xc9b896, 0x2a3550, 0x1d1d24],
-      galabeya: [0xf2ead8, 0xe3d5b8, 0xcbb896, 0x8a7a5c, 0x5c4a32, 0x334155, 0x2e4038, 0x6b7280],
-      abaya: [0x17121f, 0x17121f, 0x1d2438, 0x2b1220, 0x14261e, 0x33241a, 0x3a3f4a],
-      hijab: [0xb5179e, 0x0e7490, 0x7a0f2e, 0x14532d, 0xd97706, 0x5b21b6, 0x9f1239, 0x155e75, 0xe8b4b8],
-      dress: [0xc9184a, 0x7209b7, 0x0e5e63, 0xb5179e, 0x9f1239, 0x1c2a6e, 0xd97706, 0x14532d],
-      suit: [0x1c2a6e, 0x14141f, 0x23232f, 0x334155, 0x3f2d20, 0x4a0d2e, 0x1e3a34],
+      thobe: [0xf7f3ea, 0xf7f3ea, 0xffffff, 0xefe6d4, 0xe8e2d4, 0xd9dee6, 0xc9b896,
+        0x2a3550, 0x1d1d24, 0x3f4a5a, 0x5c4a32, 0x243b2e, 0x4a2436, 0xb8c4d4],
+      galabeya: [0xf2ead8, 0xffffff, 0xe3d5b8, 0xcbb896, 0x8a7a5c, 0x5c4a32, 0x334155,
+        0x2e4038, 0x6b7280, 0x7a4a2b, 0x243b53, 0x4a2c3a, 0x365314, 0x78350f],
+      abaya: [0x17121f, 0x17121f, 0x1d2438, 0x2b1220, 0x14261e, 0x33241a, 0x3a3f4a,
+        0x4a1942, 0x123332, 0x3b2f1a, 0x5b21b6, 0x7a0f2e],
+      hijab: [0xb5179e, 0x0e7490, 0x7a0f2e, 0x14532d, 0xd97706, 0x5b21b6, 0x9f1239,
+        0x155e75, 0xe8b4b8, 0xf59e0b, 0xdb2777, 0x2563eb, 0x65a30d, 0xf7f3ea, 0x111827],
+      dress: [0xc9184a, 0x7209b7, 0x0e5e63, 0xb5179e, 0x9f1239, 0x1c2a6e, 0xd97706,
+        0x14532d, 0xdb2777, 0x2563eb, 0x9333ea, 0xbe123c, 0x0ea5b7, 0xf59e0b],
+      suit: [0x1c2a6e, 0x14141f, 0x23232f, 0x334155, 0x3f2d20, 0x4a0d2e, 0x1e3a34,
+        0x1e40af, 0x4b5563, 0x5b3a29, 0x312e81, 0x134e4a],
       casual: OUTFIT_COLORS
     };
     var color = opts.color != null ? opts.color : pick(PALETTES[style] || OUTFIT_COLORS);
@@ -1682,12 +1856,13 @@ function initCafe() {
     var g = new THREE.Group();
     g.scale.setScalar(heightF);
 
-    var torsoMat = fabricMat(color, style === "dress" ? 0.55 : 0.8);
-    var robeMat = fabricMat(color, style === "dress" ? 0.55 : 0.82);
+    var torsoMat = fabricMat(color, style === "dress" ? 0.5 : 0.74);
+    var robeMat = fabricMat(color, style === "dress" ? 0.5 : 0.76);
+    robeMat.bumpMap = foldBump; robeMat.bumpScale = 0.22; /* draped cloth folds */
     var legMat = fabricMat(opts.legColor != null ? opts.legColor : legDefault, 0.85);
-    var skinMat = ownMat(skin, 0.52); skinMat.envMapIntensity = 0.45;
+    var skinMat = ownMat(skin, 0.46); skinMat.envMapIntensity = 0.6;
     var skinDark = ownMat(new THREE.Color(skin).multiplyScalar(0.88).getHex(), 0.55);
-    var hairMat = ownMat(hairColor, 0.62); hairMat.envMapIntensity = 0.55;
+    var hairMat = ownMat(hairColor, 0.55); hairMat.envMapIntensity = 0.65;
     var shirtMat = fabricMat(pick([0xf5f0e6, 0xdbeafe, 0xfce7f3, 0xe0f2fe]), 0.8);
     var accentMat = ownMat(pick([0xffd94d, 0xc0c0cc, 0xd4a017]), 0.3, 0.85);
 
@@ -1729,8 +1904,8 @@ function initCafe() {
       shin.scale.z = 0.9;
       /* dress shoe */
       var dressShoe = new THREE.Group(); dressShoe.position.set(0, -0.41, 0); knee.add(dressShoe);
-      P(unitBox, ownMat(0x1a1410, 0.35), 0, -0.075, 0.045, dressShoe, 0.105, 0.07, 0.27);
-      ballLow(ownMat(0x1a1410, 0.35), 0, -0.08, 0.17, dressShoe, 0.052, 0.038, 0.07);
+      P(unitBox, ownMat(0x14100e, 0.18), 0, -0.075, 0.045, dressShoe, 0.105, 0.07, 0.27);
+      ballLow(ownMat(0x14100e, 0.18), 0, -0.08, 0.17, dressShoe, 0.052, 0.038, 0.07);
       P(unitBox, mat(0x0d0a08, 0.6), 0, -0.115, -0.05, dressShoe, 0.09, 0.03, 0.09);
       /* sneaker */
       var sneaker = new THREE.Group(); sneaker.position.set(0, -0.41, 0); knee.add(sneaker);
@@ -1753,8 +1928,10 @@ function initCafe() {
     var seatedLegs = new THREE.Group(); seatedLegs.visible = false; g.add(seatedLegs);
 
     /* ---- robe (thobe / galabeya / abaya / dress) with hem + trim ---- */
-    var robe = cyl(0.235 * hipW, 0.36 * hipW, 0.92, robeMat, 0, 0.58, 0, g, 20);
-    robe.scale.z = 0.82;
+    var robe = new THREE.Mesh(robeGeo, robeMat);
+    robe.position.y = 0.58;
+    robe.scale.set(hipW, 1, 0.82 * hipW);
+    g.add(robe);
     robe.castShadow = true;
     var robeTrim = new THREE.Mesh(new THREE.TorusGeometry(0.345 * hipW, 0.016, 8, 28), accentMat);
     robeTrim.rotation.x = Math.PI / 2;
@@ -1808,11 +1985,16 @@ function initCafe() {
     /* thobe / galabeya placket + buttons + chest pocket */
     var robeDetails = new THREE.Group(); upper.add(robeDetails);
     P(unitBox, robeMat, 0, 1.36, 0.175, robeDetails, 0.07, 0.42, 0.025);
+    [-1, 1].forEach(function (sd) {
+      P(unitBox, mat(0xd8d2c4, 0.8), 0.032 * sd, 1.36, 0.19, robeDetails, 0.006, 0.4, 0.006);
+    });
     for (var bi = 0; bi < 4; bi++)
-      ballLow(accentMat, 0, 1.5 - bi * 0.1, 0.195, robeDetails, 0.014, 0.014, 0.01);
+      ballLow(mat(0xf8f4ea, 0.3), 0, 1.5 - bi * 0.1, 0.195, robeDetails, 0.013, 0.013, 0.009);
     P(unitBox, robeMat, 0.13, 1.36, 0.16, robeDetails, 0.09, 0.1, 0.02);
+    var pen = cyl(0.008, 0.008, 0.09, mat(0x14100c, 0.35, 0.4), 0.145, 1.42, 0.175, robeDetails, 8);
+    cyl(0.009, 0.006, 0.025, mat(0xd4a017, 0.25, 0.9), 0.145, 1.475, 0.175, robeDetails, 8);
     /* collar */
-    var collar = cyl(0.085, 0.11, 0.09, shirtMat, 0, 1.56, 0.01, upper, 14);
+    var collar = cyl(0.082, 0.105, 0.115, shirtMat, 0, 1.565, 0.01, upper, 22);
     collar.scale.z = 0.85;
 
     /* ---- arms: shoulder -> upper arm -> elbow -> forearm -> hand ---- */
@@ -1837,10 +2019,11 @@ function initCafe() {
     var armL = armObjL.pivot, armR = armObjR.pivot;
     /* wristwatch on the left wrist */
     var watch = new THREE.Group(); watch.position.y = -0.29; armObjL.elbow.add(watch);
-    var watchBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.014, 8, 18),
-      ownMat(0x2a1a10, 0.5));
+    var watchBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.015, 8, 20),
+      mat(0xb9c2cc, 0.28, 0.9));
     watchBand.rotation.x = Math.PI / 2; watch.add(watchBand);
-    cyl(0.032, 0.032, 0.018, accentMat, 0, 0, 0.055, watch, 14).rotation.x = Math.PI / 2;
+    cyl(0.034, 0.034, 0.02, mat(0xb9c2cc, 0.25, 0.9), 0, 0, 0.055, watch, 18).rotation.x = Math.PI / 2;
+    cyl(0.027, 0.027, 0.022, mat(0x10131c, 0.2, 0.4), 0, 0, 0.056, watch, 18).rotation.x = Math.PI / 2;
 
     /* ---- neck + head with a real face ---- */
     var neck = cyl(0.055, 0.065, 0.14, skinMat, 0, 1.58, 0, upper, 12);
@@ -1856,6 +2039,8 @@ function initCafe() {
     var noseBridge = part(capsule(0.016, 0.045), skinMat, 0, 0.005, 0.155, headG, false);
     noseBridge.rotation.x = 0.25;
     ballLow(skinDark, 0, -0.045, 0.168, headG, 0.026, 0.02, 0.024);
+    ballLow(mat(0x5a3a2a, 0.7), -0.013, -0.058, 0.172, headG, 0.006, 0.005, 0.005);
+    ballLow(mat(0x5a3a2a, 0.7), 0.013, -0.058, 0.172, headG, 0.006, 0.005, 0.005);
     /* eyes: white + iris + highlight, grouped for blinking */
     var eyeMatW = ownMat(0xffffff, 0.25);
     var irisMat = ownMat(pick([0x2b1a10, 0x3d2412, 0x14100c, 0x4a2c14]), 0.2);
@@ -1865,11 +2050,17 @@ function initCafe() {
       ballLow(eyeMatW, 0, 0, 0, eg, 0.026, 0.02, 0.014);
       ballLow(irisMat, 0, 0.001, 0.011, eg, 0.0125, 0.0125, 0.007);
       ballLow(ownMat(0xffffff, 0.1), 0.005, 0.006, 0.017, eg, 0.004, 0.004, 0.003);
+      /* upper eyelid line */
+      var lid = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0045, 6, 16, Math.PI),
+        mat(0x2b1a10, 0.6));
+      lid.position.set(0, 0.004, 0.012);
+      eg.add(lid);
       headG.add(eg);
-      /* brow */
-      var brow = P(unitBox, hairMat, 0.058 * side * headW, 0.082, 0.148, headG,
-        0.052, gender === "f" ? 0.009 : 0.014, 0.012);
-      brow.rotation.z = -0.12 * side;
+      /* brow: soft tapered capsule, groomed like the reference */
+      var brow = part(capsule(gender === "f" ? 0.006 : 0.009, 0.038), hairMat,
+        0.058 * side * headW, 0.084, 0.15, headG, false);
+      brow.rotation.z = Math.PI / 2 - 0.14 * side;
+      brow.scale.z = 0.55;
       return eg;
     }
     var eyeL = eye(-1), eyeR = eye(1);
@@ -1880,11 +2071,26 @@ function initCafe() {
     mouth.position.set(0, -0.095, 0.158);
     mouth.rotation.z = Math.PI; mouth.rotation.x = -0.15;
     headG.add(mouth);
+    /* teeth behind the smile */
+    var teeth = P(unitBox, mat(0xffffff, 0.28), 0, -0.1, 0.152, headG, 0.042, 0.015, 0.008);
+    teeth.rotation.x = -0.12;
+    /* smile creases */
+    [-1, 1].forEach(function (sd) {
+      var crease = part(capsule(0.0035, 0.02), skinDark, 0.048 * sd, -0.082, 0.14, headG, false);
+      crease.rotation.z = 0.7 * sd;
+    });
     /* beard / mustache */
     var beardG = new THREE.Group(); headG.add(beardG);
-    var beard = ball(hairMat, 0, -0.115, 0.045, beardG, 0.125 * jawW, 0.115, 0.115, false);
-    beard.scale.y = age === "older" ? 0.15 : 0.115;
-    ballLow(hairMat, 0, -0.068, 0.14, beardG, 0.045, 0.016, 0.02); /* mustache */
+    /* groomed beard: jaw strap + chin point, mouth left clear to smile */
+    var beard = ball(hairMat, 0, -0.125, 0.04, beardG, 0.122 * jawW, 0.105, 0.11, false);
+    beard.scale.y = age === "older" ? 0.145 : 0.105;
+    ballLow(hairMat, 0, -0.185, 0.075, beardG, 0.055 * jawW, 0.05, 0.055);
+    [-1, 1].forEach(function (sd) {
+      ballLow(hairMat, 0.105 * sd * jawW, -0.07, 0.055, beardG, 0.04, 0.075, 0.07);
+      var moWing = part(capsule(0.009, 0.03), hairMat, 0.026 * sd, -0.07, 0.148, beardG, false);
+      moWing.rotation.z = Math.PI / 2 + 0.35 * sd;
+      moWing.scale.z = 0.6;
+    });
     beardG.visible = hasBeard;
     var mustache = ballLow(hairMat, 0, -0.068, 0.142, headG, 0.042, 0.014, 0.018);
     mustache.visible = hasMustache;
@@ -1912,7 +2118,7 @@ function initCafe() {
       : pick(["short", "short", "fade", "curly", "short"]);
     function hairCap(r, y, z, tilt, squash) {
       var cap = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 20, 13, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+        new THREE.SphereGeometry(r, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
       cap.position.set(0, y, z); cap.rotation.x = tilt;
       cap.scale.set(headW, squash || 1, 1);
       cap.castShadow = true;
@@ -1965,21 +2171,53 @@ function initCafe() {
 
     /* ---- ghutra (white or red-check) + agal ---- */
     var ghutraG = new THREE.Group(); ghutraG.visible = false; headG.add(ghutraG);
-    var ghutraMat = Math.random() < 0.55
-      ? new THREE.MeshStandardMaterial({ map: ghutraCheckTex, roughness: 0.85, bumpMap: fabricBump, bumpScale: 0.4 })
-      : fabricMat(0xffffff, 0.85);
+    var redShemagh = opts.shemagh === "red" ? true
+      : opts.shemagh === "white" ? false : Math.random() < 0.62;
+    var ghutraMat = redShemagh
+      ? new THREE.MeshStandardMaterial({ map: ghutraCheckTex, roughness: 0.8,
+          bumpMap: fabricBump, bumpScale: 0.08, side: THREE.DoubleSide })
+      : fabricMat(0xffffff, 0.82);
+    if (!redShemagh) ghutraMat.side = THREE.DoubleSide;
+    ghutraMat.envMapIntensity = 0.4;
     var gCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.185, 20, 13, 0, Math.PI * 2, 0, Math.PI * 0.62), ghutraMat);
+      new THREE.SphereGeometry(0.185, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), ghutraMat);
     gCap.position.y = 0.045; gCap.scale.set(headW, 1, 1); gCap.castShadow = true;
     ghutraG.add(gCap);
-    var gBack = P(unitBox, ghutraMat, 0, -0.24, -0.165, ghutraG, 0.34 * headW, 0.58, 0.07, true);
-    gBack.rotation.x = 0.05;
+    var gBack = new THREE.Mesh(drapeGeo, ghutraMat);
+    gBack.position.set(0, -0.26, -0.17);
+    gBack.scale.set(1.05 * headW, 0.72, 1);
+    gBack.rotation.x = 0.06; gBack.castShadow = true;
+    ghutraG.add(gBack);
     [-1, 1].forEach(function (side) {
-      var gSide = P(unitBox, ghutraMat, 0.175 * side * headW, -0.2, -0.03, ghutraG, 0.07, 0.5, 0.26, true);
-      gSide.rotation.z = 0.04 * side;
+      var gSide = new THREE.Mesh(drapeGeo, ghutraMat);
+      gSide.position.set(0.175 * side * headW, -0.22, -0.02);
+      gSide.scale.set(0.62, 0.62, 1);
+      gSide.rotation.y = side * Math.PI / 2.4;
+      gSide.rotation.z = 0.05 * side;
+      gSide.castShadow = true;
+      ghutraG.add(gSide);
     });
+    /* shemagh thrown over one shoulder, border showing — the reference drape.
+       Lives on the torso so it stays put when the head turns. */
+    var shemaghDrape = new THREE.Group();
+    shemaghDrape.visible = false;
+    upper.add(shemaghDrape);
+    var drapeFront = new THREE.Mesh(drapeGeo, redShemagh ? shemaghDrapeMat : ghutraMat);
+    drapeFront.position.set(-0.235 * shoulderW, 1.02, 0.155);
+    drapeFront.scale.set(0.78, 1.02, 1);
+    drapeFront.rotation.set(-0.05, 0.22, 0.1);
+    drapeFront.castShadow = true;
+    shemaghDrape.add(drapeFront);
+    var drapeBack = new THREE.Mesh(drapeGeo, redShemagh ? shemaghDrapeMat : ghutraMat);
+    drapeBack.position.set(-0.24 * shoulderW, 0.98, -0.17);
+    drapeBack.scale.set(0.82, 1.12, 1);
+    drapeBack.rotation.set(0.05, Math.PI - 0.18, -0.08);
+    drapeBack.castShadow = true;
+    shemaghDrape.add(drapeBack);
+    var drapeShoulder = ball(redShemagh ? shemaghDrapeMat : ghutraMat,
+      -0.26 * shoulderW, 1.52, 0, shemaghDrape, 0.13, 0.055, 0.2, true);
     [0.155, 0.185].forEach(function (ay) {
-      var agal = new THREE.Mesh(new THREE.TorusGeometry(0.145 * headW, 0.02, 8, 26),
+      var agal = new THREE.Mesh(new THREE.TorusGeometry(0.145 * headW, 0.022, 10, 32),
         ownMat(0x14100c, 0.65));
       agal.rotation.x = Math.PI / 2 - 0.14;
       agal.position.y = ay; agal.scale.set(1, 1.08, 1);
@@ -1997,7 +2235,7 @@ function initCafe() {
     var capG = new THREE.Group(); capG.visible = false; headG.add(capG);
     var capMat = fabricMat(0xfe2c55, 0.75);
     var capTop = new THREE.Mesh(
-      new THREE.SphereGeometry(0.172, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
+      new THREE.SphereGeometry(0.172, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
     capTop.position.y = 0.04; capTop.scale.set(headW, 1, 1); capTop.castShadow = true;
     capG.add(capTop);
     var brim = cyl(0.13, 0.13, 0.022, capMat, 0, 0.055, 0.2, capG, 18);
@@ -2014,14 +2252,16 @@ function initCafe() {
       taqiyahG: taqiyahG, capMat: capMat, collar: collar,
       chest: chest, chestBaseX: shoulderW, hips: hips, shadowBlob: shadowBlob, mouth: mouth, eyeL: eyeL, eyeR: eyeR,
       identity: { gender: gender, age: age, archetype: archetype, hairStyle: hairStyle,
-        bisht: archetype === "gulf" && age !== "young" && Math.random() < 0.5 },
+        bisht: archetype === "gulf" && age !== "young" && Math.random() < 0.5,
+        crossed: Math.random() < 0.45, redShemagh: redShemagh },
       pose: "stand", poseBlend: 0, poseTarget: 0,
       mode: opts.mode || "idle", /* idle | dance | sit | walk | wave | dj */
       phase: rand(0, Math.PI * 2), baseY: 0, groundY: null, excite: 0,
       nameSprite: null, sparkUntil: 0, sparkGun: null,
       waveUntil: 0, clapUntil: 0, orderUntil: 0, jumpUntil: 0,
+      gestureId: null, gestureStart: 0, gestureUntil: 0,
       talkUntil: 0, drinkUntil: 0, celebrateUntil: 0, danceUntil: 0,
-      danceStyle: Math.floor(rand(0, 4)), danceStyleUntil: 0,
+      danceStyle: Math.floor(rand(0, 6)), danceStyleUntil: 0,
       gait: rand(0, Math.PI * 2), walkSpeed: 0,
       nextBlink: rand(1, 4), blinkUntil: 0, gazeYaw: 0, gazeUntil: 0,
       idleGestureAt: rand(4, 14), holdTray: false,
@@ -2038,8 +2278,8 @@ function initCafe() {
       var robeFull = (st === "thobe" || st === "galabeya" || st === "dress" || st === "abaya");
       robe.visible = robeFull;
       robeTrim.visible = (st === "abaya" || st === "dress");
-      robe.scale.set(st === "dress" ? 1.22 : st === "abaya" ? 1.12 : 1, 1,
-        (st === "dress" ? 1.22 : st === "abaya" ? 1.12 : 1) * 0.82);
+      var robeW = (st === "dress" ? 1.22 : st === "abaya" ? 1.12 : 1) * hipW;
+      robe.scale.set(robeW, robe.scale.y, robeW * 0.82);
       bisht.visible = (st === "thobe" && person.identity.bisht);
       legs.visible = true; /* robe hem ends above the shoes */
       hips.material = robeFull ? robeMat : legMat;
@@ -2061,13 +2301,15 @@ function initCafe() {
       hairBack.visible = hair.visible && (person.identity.hairStyle === "long" || st === "dress");
       hijabG.visible = (st === "hijab" || st === "abaya");
       ghutraG.visible = (st === "thobe");
+      shemaghDrape.visible = (st === "thobe");
       taqiyahG.visible = (st === "galabeya");
       capG.visible = false;
       beardG.visible = hasBeard && !femaleStyle;
       mustache.visible = hasMustache && !femaleStyle;
       jewelryG.visible = femaleStyle || person.identity.gender === "f";
       /* shoes */
-      var shoeKind = (st === "thobe" || st === "galabeya") ? "sandal"
+      var shoeKind = st === "galabeya" ? "sandal"
+        : st === "thobe" ? (redShemagh ? "dress" : "sandal")
         : st === "casual" ? "sneaker" : "dress";
       Object.keys(shoeGroups).forEach(function (k) {
         shoeGroups[k].forEach(function (s) { s.visible = (k === shoeKind); });
@@ -2165,7 +2407,7 @@ function initCafe() {
   ambientCount++;
 
   /* ---- you (the host's character, center aisle) ---- */
-  var you = makePerson({ style: "suit", color: 0x1c2a6e, mode: "dance" });
+  var you = makePerson({ style: "thobe", color: 0xfbf8f1, shemagh: "red", mode: "dance" });
   you.group.position.set(-2.35, 0, 4.4);
   you.group.rotation.y = 0.25;
   var youRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 10, 36),
@@ -2959,12 +3201,12 @@ function initCafe() {
   };
   var GIFTS = [
     { id: "rose", name: "وردة — مشروب", cost: 1 },
-    { id: "coffee", name: "قهوة — ترقية طاولة", cost: 30 },
-    { id: "heart", name: "قلب — رقصة وسبوت", cost: 100 },
-    { id: "spark", name: "مسدس شرار — نافورة شرار", cost: 199, big: true },
-    { id: "car", name: "سيارة — مقعد VIP", cost: 500, big: true },
-    { id: "lion", name: "الأسد — استحواذ DJ", cost: 1000, big: true },
-    { id: "castle", name: "القلعة — الكافيه كله", cost: 5000, big: true }
+    { id: "coffee", name: "روزا — ترقية طاولة", cost: 10 },
+    { id: "heart", name: "دونات — رقصة وسبوت", cost: 30 },
+    { id: "spark", name: "قلب اليدين — مسدس شرار", cost: 100, big: true },
+    { id: "car", name: "نظارة — مقعد VIP", cost: 199, big: true },
+    { id: "lion", name: "مسدس فلوس — استحواذ DJ", cost: 500, big: true },
+    { id: "castle", name: "مجرة — الكافيه كله", cost: 1000, big: true }
   ];
 
   /* gift menu icons shown on the viewer screen (icon + short effect) */
@@ -2989,8 +3231,11 @@ function initCafe() {
       row.className = "gift-menu-row";
       row.dataset.tier = tier;
       row.innerHTML = (GIFT_MENU_ICONS[tier] || ICONS.heart) +
-        '<span class="gm-text"><span class="gm-gift"></span><span class="gm-fx"></span></span>';
+        '<span class="gm-text"><span class="gm-gift"></span><span class="gm-coins"></span><span class="gm-fx"></span></span>';
       row.querySelector(".gm-gift").textContent = cfg.gift;
+      var coinsEl = row.querySelector(".gm-coins");
+      if (cfg.coins > 0) coinsEl.textContent = cfg.coins;
+      else coinsEl.remove();
       row.querySelector(".gm-fx").textContent = cfg.short || cfg.label;
       menu.appendChild(row);
     });
@@ -3010,6 +3255,73 @@ function initCafe() {
     }, 3200);
   }
   renderGiftMenu();
+
+  /* movements list: name + number only, 8 per page, pages rotate gently */
+  var moveMenuPage = 0, moveMenuTimer = null, moveFlashAction = null;
+  function moveList() {
+    return Object.keys(SETTINGS.commands)
+      .filter(function (id) { return SETTINGS.commands[id].on; })
+      .sort(function (a, b) { return (SETTINGS.commands[a].num || 0) - (SETTINGS.commands[b].num || 0); });
+  }
+  function renderMoveMenu() {
+    var menu = $("moveMenu");
+    if (!menu) return;
+    menu.classList.toggle("hidden", !SETTINGS.movesOn);
+    var ids = moveList();
+    var perPage = 8;
+    var pages = Math.max(1, Math.ceil(ids.length / perPage));
+    if (moveMenuPage >= pages) moveMenuPage = 0;
+    /* if a movement just ran, jump to its page so viewers see it flash */
+    if (moveFlashAction) {
+      var idx = ids.indexOf(moveFlashAction);
+      if (idx >= 0) moveMenuPage = Math.floor(idx / perPage);
+    }
+    menu.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "move-menu-head";
+    head.textContent = "اكتب الرقم";
+    menu.appendChild(head);
+    ids.slice(moveMenuPage * perPage, moveMenuPage * perPage + perPage).forEach(function (id) {
+      var cmd = SETTINGS.commands[id];
+      var row = document.createElement("div");
+      row.className = "move-menu-row" + (id === moveFlashAction ? " flash" : "");
+      row.dataset.action = id;
+      var num = document.createElement("span");
+      num.className = "mm-num";
+      num.textContent = cmd.num;
+      var name = document.createElement("span");
+      name.className = "mm-name";
+      name.textContent = cmd.label;
+      row.appendChild(num);
+      row.appendChild(name);
+      menu.appendChild(row);
+    });
+    if (pages > 1) {
+      var dots = document.createElement("div");
+      dots.className = "move-menu-dots";
+      for (var i = 0; i < pages; i++) {
+        var d = document.createElement("i");
+        if (i === moveMenuPage) d.className = "on";
+        dots.appendChild(d);
+      }
+      menu.appendChild(dots);
+    }
+    clearTimeout(moveMenuTimer);
+    if (pages > 1 && !RM) {
+      moveMenuTimer = setTimeout(function () {
+        moveMenuPage = (moveMenuPage + 1) % pages;
+        renderMoveMenu();
+      }, 4200);
+    }
+  }
+  function highlightMoveMenu(action) {
+    moveFlashAction = action;
+    renderMoveMenu();
+    setTimeout(function () {
+      if (moveFlashAction === action) { moveFlashAction = null; renderMoveMenu(); }
+    }, 2600);
+  }
+  renderMoveMenu();
 
   /* cold-spark gun held in the character's raised hand */
   function ensureSparkGun(person) {
@@ -3234,10 +3546,22 @@ function initCafe() {
     /* the effect is decided ONLY by which gift name was bound to it */
     var effect = gift.tier;
     if (effect === "outfit") {
-      var newColor = pick([0xfe2c55, 0x25f4ee, 0xffd94d, 0xb5179e, 0x2fbf71, 0xff8a00]);
-      entry.person.torsoMat.color.setHex(newColor);
-      entry.person.robeMat.color.setHex(newColor);
-      entry.person.hijabMat.color.setHex(newColor);
+      var combos = entry.person.identity.gender === "f" ? [
+        ["dress", 0xc9184a], ["dress", 0x7209b7], ["dress", 0x0ea5b7], ["dress", 0xd97706],
+        ["dress", 0xdb2777], ["dress", 0x14532d], ["abaya", 0x17121f], ["abaya", 0x4a1942],
+        ["abaya", 0x123332], ["abaya", 0x7a0f2e], ["hijab", 0xb5179e], ["hijab", 0x0e7490],
+        ["hijab", 0xf59e0b], ["hijab", 0x14532d], ["hijab", 0xe8b4b8], ["casual", 0xfe2c55],
+        ["casual", 0x2563eb], ["casual", 0x65a30d]
+      ] : [
+        ["thobe", 0xf7f3ea], ["thobe", 0x2a3550], ["thobe", 0x1d1d24], ["thobe", 0xc9b896],
+        ["galabeya", 0xf2ead8], ["galabeya", 0x334155], ["galabeya", 0x5c4a32], ["galabeya", 0x2e4038],
+        ["suit", 0x14141f], ["suit", 0x1c2a6e], ["suit", 0x4b5563], ["suit", 0x5b3a29],
+        ["suit", 0xd4a017], ["casual", 0x0e7490], ["casual", 0xfe2c55], ["casual", 0xf59e0b],
+        ["casual", 0x14532d], ["casual", 0x5b21b6]
+      ];
+      var combo = pick(combos);
+      var newColor = combo[1];
+      entry.person.setStyle(combo[0], newColor);
       var opos = entry.person.group.position;
       burst(opos.x, opos.y + 1.8, opos.z, 70, [newColor, 0xffffff, 0xffd94d], 2.1, 3, 1.5, 3);
       toast(entry.name + " غيّر لبسه بهدية — طقم جديد على طول");
@@ -3368,7 +3692,14 @@ function initCafe() {
     hearts: ["قلب", "قلوب", "heart"], coffee: ["قهوة", "coffee"],
     spin: ["لف", "دور", "spin"], jump: ["نط", "اقفز", "jump"],
     sit: ["اقعد", "اجلس", "sit"], stand: ["قوم", "اقف", "وقف", "stand"],
-    order: ["هات", "اطلب", "order"]
+    order: ["هات", "اطلب", "order"],
+    bow: ["انحني", "انحناءة", "bow"], salute: ["تحية", "salute"],
+    laugh: ["اضحك", "ضحكة", "laugh"], thumbs: ["لايك", "like"],
+    heartHands: ["قلب بايدين", "قلب بالإيدين"], dab: ["داب", "dab"],
+    robot: ["روبوت", "robot"], disco: ["ديسكو", "disco"],
+    shuffle: ["شافل", "shuffle"], kick: ["اركل", "ركلة", "kick"],
+    punch: ["ملاكمة", "بوكس", "punch"], stretch: ["تمدد", "stretch"],
+    selfie: ["سيلفي", "selfie"], celebrate: ["احتفل", "احتفال", "celebrate"]
   };
   var ORDER_ITEMS = [
     { id: "coffee", label: "طلب قهوة", words: ["قهوة", "قهوه", "coffee"], color: 0xffffff },
@@ -3420,18 +3751,19 @@ function initCafe() {
     var cmd = SETTINGS.commands[action];
     if (!cmd || !cmd.on) return false;
     var key = user + "|" + action;
-    if (Date.now() - (commandCooldowns[key] || 0) < 8000) return false;
-    if (Date.now() - (commandCooldowns[user + "|*"] || 0) < 2200) return false;
+    if (Date.now() - (commandCooldowns[key] || 0) < 5000) return false;
+    if (Date.now() - (commandCooldowns[user + "|*"] || 0) < 1800) return false;
     commandCooldowns[user + "|*"] = Date.now();
     var entry = entryForChatUser(user);
     if (!entry) return false;
     commandCooldowns[key] = Date.now();
     var person = entry.person, pos = person.group.position;
     showGiftBanner(cmd.label); /* viewers see only the interaction type */
+    highlightMoveMenu(action);
     if (action === "dance") {
       person.excite = Math.max(person.excite, 4.5);
       person.danceUntil = Date.now() + 9000;
-      person.danceStyle = Math.floor(rand(0, 4));
+      person.danceStyle = Math.floor(rand(0, 6));
       person.danceStyleUntil = Date.now() + 9000;
       person.celebrateUntil = Date.now() + 1600;
       spawnFloaters(heartTex2, 12, { x0: pos.x - 1.4, x1: pos.x + 1.4, y0: pos.y + 1.2, y1: pos.y + 2, z0: pos.z - 1, z1: pos.z + 1 }, 1.25, 0.38, 3.2);
@@ -3495,19 +3827,58 @@ function initCafe() {
       orderItemFor(entry, ORDER_ITEMS[0]);
     } else if (action === "coffee") {
       orderItemFor(entry, ORDER_ITEMS[0]); /* cup in hand, sips it */
+    } else if (action === "disco" || action === "shuffle") {
+      person.excite = Math.max(person.excite, 4.5);
+      person.danceUntil = Date.now() + 9000;
+      person.danceStyle = action === "disco" ? 4 : 5;
+      person.danceStyleUntil = Date.now() + 9000;
+      burst(pos.x, pos.y + 1.9, pos.z, 40, [0xfe2c55, 0x25f4ee, 0xffd94d, 0xb5179e], 1.8, 2.6, 1.4, 2.8);
+      tone(659, 0.3, "triangle", 0.09); tone(988, 0.4, "triangle", 0.09, null, 0.1);
+    } else if (action === "celebrate") {
+      person.celebrateUntil = Date.now() + 3400;
+      person.jumpUntil = Date.now() + 1800;
+      person.excite = Math.max(person.excite, 3.5);
+      burst(pos.x, pos.y + 2, pos.z, 70, [0xfe2c55, 0x25f4ee, 0xffd94d, 0x7CFC9A], 2.2, 3, 1.6, 3);
+      tone(784, 0.3, "triangle", 0.1); tone(1046, 0.45, "triangle", 0.1, null, 0.12);
+    } else {
+      /* numbered gesture movements (bow, salute, laugh, dab, robot...) */
+      person.gestureId = action;
+      person.gestureStart = Date.now();
+      person.gestureUntil = Date.now() + (action === "laugh" || action === "robot" ||
+        action === "kick" || action === "punch" ? 3800 : 3200);
+      person.excite = Math.max(person.excite, 2.4);
+      if (action === "heartHands" || action === "thumbs")
+        spawnFloaters(heartTex, 14, { x0: pos.x - 1.2, x1: pos.x + 1.2, y0: pos.y + 1.3, y1: pos.y + 2.1, z0: pos.z - 0.8, z1: pos.z + 0.8 }, 1.3, 0.4, 3.2);
+      if (action === "dab" || action === "selfie")
+        burst(pos.x, pos.y + 1.9, pos.z, 36, [0x25f4ee, 0xffd94d, 0xffffff], 1.6, 2.2, 1.2, 2.6);
+      if (action === "laugh") { tone(880, 0.16, "sine", 0.08); tone(988, 0.16, "sine", 0.08, null, 0.18); tone(880, 0.2, "sine", 0.08, null, 0.36); }
+      else tone(740, 0.28, "triangle", 0.08);
     }
     return true;
   }
+  function latinDigits(t) {
+    return String(t || "").replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+  }
   function matchChatCommand(text) {
     var t = normChat(text);
+    /* the viewer writes ONLY the movement number (1, ٥, ...) */
+    var numText = latinDigits(t).replace(/^!/, "").trim();
+    if (/^\d{1,3}$/.test(numText)) {
+      var wanted = parseInt(numText, 10);
+      var ids = Object.keys(SETTINGS.commands);
+      for (var ni = 0; ni < ids.length; ni++) {
+        var c = SETTINGS.commands[ids[ni]];
+        if (c.on && c.num === wanted) return ids[ni];
+      }
+      return null;
+    }
     if (SETTINGS.commands.order.on && /^(هات|هاتي|اطلب|عايز|عاوز|جيب|جبلي)\s+/.test(t)) return "order";
     var actions = Object.keys(SETTINGS.commands);
     for (var i = 0; i < actions.length; i++) {
       var cmd = SETTINGS.commands[actions[i]];
       if (!cmd.on) continue;
-      var code = normChat(cmd.code);
-      var bare = code.replace(/^!/, "");
-      if (t === code || t === bare || t.indexOf(code + " ") === 0) return actions[i];
+      if (t === normChat(cmd.label)) return actions[i];
       var verbs = VERB_ALIASES[actions[i]] || [];
       for (var v = 0; v < verbs.length; v++)
         if (t === normChat(verbs[v])) return actions[i];
@@ -4096,14 +4467,34 @@ function initCafe() {
   });
 
   /* ================= Clothing store ================= */
-  var wallet = 600;
+  var wallet = 2000;
   var OUTFITS = [
+    { id: "casual", name: "كاجوال شبابي وكاب", price: 100, style: "casual", color: 0x0e7490, leg: 0x2b3a55, cap: 0xfe2c55, sw: "#0e7490" },
+    { id: "hoodie-red", name: "هودي أحمر", price: 120, style: "casual", color: 0xfe2c55, leg: 0x1f2937, cap: 0x111111, sw: "#fe2c55" },
+    { id: "hoodie-green", name: "هودي أخضر", price: 120, style: "casual", color: 0x14532d, leg: 0x3b4a63, cap: 0xffd94d, sw: "#14532d" },
+    { id: "tee-white", name: "تيشيرت أبيض وجينز", price: 90, style: "casual", color: 0xf7f3ea, leg: 0x2563eb, sw: "#f7f3ea" },
+    { id: "galabeya-white", name: "جلابية مصرية بيضا", price: 150, style: "galabeya", color: 0xf2ead8, sw: "#f2ead8" },
+    { id: "galabeya-saidi", name: "جلابية صعيدي بني", price: 170, style: "galabeya", color: 0x5c4a32, sw: "#5c4a32" },
+    { id: "galabeya-grey", name: "جلابية رصاصي", price: 160, style: "galabeya", color: 0x334155, sw: "#334155" },
+    { id: "thobe", name: "ثوب أبيض خليجي", price: 200, style: "thobe", color: 0xf7f3ea, sw: "#f7f3ea" },
+    { id: "thobe-navy", name: "ثوب كحلي سعودي", price: 230, style: "thobe", color: 0x2a3550, sw: "#2a3550" },
+    { id: "thobe-black", name: "ثوب أسود فخم", price: 260, style: "thobe", color: 0x1d1d24, sw: "#1d1d24" },
+    { id: "thobe-sand", name: "ثوب بيج رملي", price: 210, style: "thobe", color: 0xc9b896, sw: "#c9b896" },
     { id: "suit", name: "بدلة سودا فاخرة", price: 300, style: "suit", color: 0x14141f, leg: 0x14141f, sw: "#23232f" },
-    { id: "thobe", name: "جلابية بيضا خليجية", price: 200, style: "thobe", color: 0xf7f3ea, sw: "#f7f3ea" },
-    { id: "dress", name: "فستان سهرة أحمر", price: 400, style: "dress", color: 0xc9184a, sw: "#c9184a" },
+    { id: "suit-navy", name: "بدلة كحلي", price: 280, style: "suit", color: 0x1c2a6e, leg: 0x1c2a6e, sw: "#1c2a6e" },
+    { id: "suit-grey", name: "بدلة رصاصي", price: 270, style: "suit", color: 0x4b5563, leg: 0x374151, sw: "#4b5563" },
+    { id: "suit-brown", name: "بدلة بني جلد", price: 290, style: "suit", color: 0x5b3a29, leg: 0x3f2d20, sw: "#5b3a29" },
     { id: "gold", name: "جاكيت ذهبي", price: 500, style: "suit", color: 0xd4a017, leg: 0x1c1c28, sw: "linear-gradient(140deg,#ffe9a8,#d4a017)" },
+    { id: "dress", name: "فستان سهرة أحمر", price: 400, style: "dress", color: 0xc9184a, sw: "#c9184a" },
+    { id: "dress-purple", name: "فستان بنفسجي", price: 380, style: "dress", color: 0x7209b7, sw: "#7209b7" },
+    { id: "dress-teal", name: "فستان تركوازي", price: 370, style: "dress", color: 0x0ea5b7, sw: "#0ea5b7" },
+    { id: "dress-gold", name: "فستان ذهبي", price: 460, style: "dress", color: 0xd97706, sw: "linear-gradient(140deg,#ffe9a8,#d97706)" },
     { id: "abaya", name: "عباية سودا مطرزة", price: 350, style: "abaya", color: 0x17121f, sw: "#2b2138" },
-    { id: "casual", name: "كاجوال شبابي وكاب", price: 100, style: "casual", color: 0x0e7490, leg: 0x2b3a55, cap: 0xfe2c55, sw: "#0e7490" }
+    { id: "abaya-plum", name: "عباية عنابي", price: 340, style: "abaya", color: 0x4a1942, sw: "#4a1942" },
+    { id: "abaya-teal", name: "عباية زيتي غامق", price: 340, style: "abaya", color: 0x123332, sw: "#123332" },
+    { id: "hijab-pink", name: "طقم حجاب وردي", price: 220, style: "hijab", color: 0xe8b4b8, sw: "#e8b4b8" },
+    { id: "hijab-green", name: "طقم حجاب أخضر", price: 220, style: "hijab", color: 0x14532d, sw: "#14532d" },
+    { id: "hijab-mustard", name: "طقم حجاب مستردة", price: 220, style: "hijab", color: 0xf59e0b, sw: "#f59e0b" }
   ];
   var ownedOutfits = {};
   var wornOutfit = null;
@@ -4180,18 +4571,22 @@ function initCafe() {
         if (t.short) SETTINGS.tiers[tier].short = String(t.short).slice(0, 24);
         if (t.gift) SETTINGS.tiers[tier].gift = String(t.gift).slice(0, 40);
         if (t.aliases != null) SETTINGS.tiers[tier].aliases = String(t.aliases).slice(0, 160);
+        if (t.coins != null && isFinite(+t.coins)) SETTINGS.tiers[tier].coins = Math.max(0, Math.min(999999, Math.round(+t.coins)));
       });
       renderGiftMenu();
     }
+    if (typeof next.movesOn === "boolean") SETTINGS.movesOn = next.movesOn;
     if (next.commands) {
       Object.keys(SETTINGS.commands).forEach(function (id) {
         var c = next.commands[id];
         if (!c) return;
-        if (c.code) SETTINGS.commands[id].code = String(c.code).slice(0, 24);
+        if (c.num != null && isFinite(+c.num)) SETTINGS.commands[id].num = Math.max(1, Math.min(999, Math.round(+c.num)));
         if (c.label) SETTINGS.commands[id].label = String(c.label).slice(0, 32);
         if (typeof c.on === "boolean") SETTINGS.commands[id].on = c.on;
       });
     }
+    renderMoveMenu();
+    if (isHost()) refreshMoveToggle();
     if (next.places) {
       Object.keys(SETTINGS.places).forEach(function (id) {
         var pl = next.places[id];
@@ -4320,7 +4715,7 @@ function initCafe() {
       var fxTitle = document.createElement("b");
       fxTitle.textContent = cfg.label;
       var fxSmall = document.createElement("small");
-      fxSmall.textContent = "الهدية اللي تعمل التأثير ده اسمها في تيك توك:";
+      fxSmall.textContent = "الهدية اللي تعمل التأثير ده اسمها في تيك توك، وجنبها رقم عملاتها الصغير اللي بيظهر للمشاهدين:";
       fx.appendChild(fxTitle);
       fx.appendChild(fxSmall);
       row.appendChild(fx);
@@ -4348,6 +4743,18 @@ function initCafe() {
         sendSettings();
         toast("اتعدلت الأسماء البديلة لهدية " + cfg.gift);
       });
+      var coinsField = field(String(cfg.coins || ""), "عدد عملات هدية " + cfg.label, "0.45", "ltr", function (v, input) {
+        var n = Math.round(parseFloat(String(v).replace(/[^0-9.]/g, "")));
+        if (!isFinite(n) || n < 0) { input.value = cfg.coins || ""; return; }
+        cfg.coins = n;
+        input.value = n;
+        sendSettings(); renderGiftMenu();
+        toast("هدية " + cfg.gift + " بقت تظهر بـ " + n + " عملة");
+      });
+      coinsField.inputMode = "numeric";
+      coinsField.style.minWidth = "64px";
+      coinsField.style.textAlign = "center";
+      coinsField.title = "عدد العملات";
       var test = document.createElement("button");
       test.className = "test-btn";
       test.textContent = "تجربة";
@@ -4391,21 +4798,29 @@ function initCafe() {
     btn.addEventListener("click", onToggle);
     return btn;
   }
+  function refreshMoveToggle() {
+    var btn = $("moveMenuToggleBtn");
+    if (btn) btn.textContent = "قائمة الحركات على شاشة المشاهدين: " + (SETTINGS.movesOn ? "شغالة" : "مخفية");
+  }
   function renderCommandEditor() {
     var list = $("commandEditList");
     if (!list) return;
     list.innerHTML = "";
-    Object.keys(SETTINGS.commands).forEach(function (id) {
+    Object.keys(SETTINGS.commands)
+      .sort(function (a, b) { return (SETTINGS.commands[a].num || 0) - (SETTINGS.commands[b].num || 0); })
+      .forEach(function (id) {
       var cmd = SETTINGS.commands[id];
       var row = editableRow([
-        { value: cmd.label, aria: "نوع التفاعل", flex: 1, onChange: function (v, input) {
-            if (!v) { input.value = cmd.label; return; }
-            cmd.label = v; sendSettings();
+        { value: String(cmd.num), aria: "رقم حركة " + cmd.label, flex: 0.4, maxLength: 3, onChange: function (v, input) {
+            var n = Math.round(parseFloat(String(v).replace(/[^0-9]/g, "")));
+            if (!isFinite(n) || n < 1) { input.value = cmd.num; return; }
+            cmd.num = n; input.value = n;
+            sendSettings(); renderMoveMenu(); renderCommandEditor();
+            toast("حركة «" + cmd.label + "» بقت رقم " + n);
           } },
-        { value: cmd.code, aria: "كود الشات", flex: 1, maxLength: 24, onChange: function (v, input) {
-            if (!v) { input.value = cmd.code; return; }
-            cmd.code = v; sendSettings();
-            toast("الكود بقى: " + v);
+        { value: cmd.label, aria: "اسم الحركة", flex: 1, onChange: function (v, input) {
+            if (!v) { input.value = cmd.label; return; }
+            cmd.label = v; sendSettings(); renderMoveMenu();
           } }
       ], function () {
         ensureAudio();
@@ -4414,11 +4829,17 @@ function initCafe() {
         sendControl({ cmd: "chat-command", action: id, user: "تجربة" });
       });
       row.insertBefore(toggleBtn(cmd.on, function () {
-        cmd.on = !cmd.on; sendSettings(); renderCommandEditor();
+        cmd.on = !cmd.on; sendSettings(); renderMoveMenu(); renderCommandEditor();
       }), row.lastChild);
       list.appendChild(row);
     });
+    refreshMoveToggle();
   }
+  if ($("moveMenuToggleBtn")) $("moveMenuToggleBtn").addEventListener("click", function () {
+    SETTINGS.movesOn = !SETTINGS.movesOn;
+    refreshMoveToggle(); renderMoveMenu(); sendSettings();
+    toast(SETTINGS.movesOn ? "قائمة الحركات ظهرت على شاشة المشاهدين" : "قائمة الحركات اتخفت من شاشة المشاهدين");
+  });
   function renderPlaceEditor() {
     var list = $("placeEditList");
     if (!list) return;
@@ -4724,7 +5145,7 @@ function initCafe() {
         headX = -0.03;
       } else if (dancing && !sitting) {
         if (nowMs > p.danceStyleUntil) {
-          p.danceStyle = Math.floor(rand(0, 4));
+          p.danceStyle = Math.floor(rand(0, 6));
           p.danceStyleUntil = nowMs + rand(7000, 11500);
         }
         var energy = (0.55 + ex * 0.65) * amp;
@@ -4775,6 +5196,32 @@ function initCafe() {
           elbR = aw > 0 ? -0.9 : -0.45 + Math.cos(beat * 2 + 1) * 0.5 * energy;
           headZ = Math.sin(beat) * 0.1 * energy;
           headX = -0.12 * energy;
+        } else if (p.danceStyle === 4) { /* disco point up/down */
+          var dp = Math.sin(beat * 0.5 + ph) > 0 ? 1 : -1;
+          bounceY = Math.abs(Math.sin(beat)) * 0.06 * energy;
+          upperZ = dp * 0.14 * energy;
+          upperYX = dp * 0.3 * energy;
+          legLX = Math.sin(beat) * 0.22 * energy;
+          legRX = -Math.sin(beat) * 0.22 * energy;
+          kneeL = kneeR = 0.18 * energy;
+          armRX = dp > 0 ? -2.85 : -0.55; armRZ = dp > 0 ? 0.55 : 0.95;
+          armLX = dp > 0 ? -0.55 : -2.85; armLZ = dp > 0 ? -0.95 : -0.55;
+          elbL = elbR = -0.12;
+          headX = -0.15 * energy; headZ = dp * 0.12 * energy;
+        } else if (p.danceStyle === 5) { /* shuffle feet */
+          var sf = Math.sin(beat * 2);
+          bounceY = Math.abs(Math.cos(beat * 2)) * 0.05 * energy;
+          upperZ = Math.sin(beat) * 0.08 * energy;
+          upperYX = -sf * 0.18 * energy;
+          legLX = sf * 0.5 * energy;
+          legRX = -sf * 0.5 * energy;
+          kneeL = 0.25 + Math.max(0, sf) * 0.45 * energy;
+          kneeR = 0.25 + Math.max(0, -sf) * 0.45 * energy;
+          armLX = -0.7 + sf * 0.55 * energy;
+          armRX = -0.7 - sf * 0.55 * energy;
+          armLZ = -0.6; armRZ = 0.6;
+          elbL = elbR = -0.85;
+          headZ = Math.sin(beat) * 0.09 * energy;
         } else { /* celebrate bounce + overhead clap */
           var cb = Math.abs(Math.sin(beat));
           bounceY = cb * (0.08 + ex * 0.09) * amp;
@@ -4836,6 +5283,18 @@ function initCafe() {
           armRX = -1.35; armRZ = 0.42; elbR = -0.25;
           armLX = 0.42; elbL = -0.7;
         }
+      }
+
+      /* crossed arms at rest, like the reference stance */
+      if (p.identity && p.identity.crossed && p.style === "thobe" &&
+          p.mode === "idle" && !dancing && !sitting &&
+          p.gestureUntil <= nowMs && p.waveUntil <= nowMs && p.clapUntil <= nowMs &&
+          p.sparkUntil <= nowMs && p.orderUntil <= nowMs && talkW === 0) {
+        armLX = -0.62; armRX = -0.7;
+        armLZ = 0.5; armRZ = -0.5;
+        elbL = -2.05; elbR = -1.9;
+        upperZ += Math.sin(t * 0.45 + ph) * 0.012 * amp;
+        headY = p.gazeYaw * 0.7;
       }
 
       /* ---- gesture overlays (weighted, so they blend in/out) ---- */
@@ -4923,6 +5382,92 @@ function initCafe() {
         else bounceY = Math.max(bounceY, Math.abs(Math.sin(beat)) * 0.04 * raise * amp);
       }
 
+      /* numbered gesture movements overlay (bow, dab, robot, ...) */
+      if (p.gestureUntil > nowMs && p.sparkUntil <= nowMs) {
+        var gw = Math.min(1, (nowMs - p.gestureStart) / 260, (p.gestureUntil - nowMs) / 450);
+        gw = Math.max(0, gw) * amp;
+        var gt = t + ph;
+        function gMix(cur, target) { return cur + (target - cur) * gw; }
+        if (p.gestureId === "bow") {
+          upperLean = gMix(upperLean, 0.78 + Math.sin(gt * 2.2) * 0.08);
+          headX = gMix(headX, 0.42);
+          armLX = gMix(armLX, 0.55); armRX = gMix(armRX, 0.55);
+          elbL = gMix(elbL, -0.15); elbR = gMix(elbR, -0.15);
+        } else if (p.gestureId === "salute") {
+          armRX = gMix(armRX, -1.85); armRZ = gMix(armRZ, 0.12); elbR = gMix(elbR, -2.05);
+          armLX = gMix(armLX, 0.08); elbL = gMix(elbL, -0.1);
+          headX = gMix(headX, -0.06); headY = gMix(headY, 0);
+          upperLean = gMix(upperLean, -0.03);
+          legLX = gMix(legLX, 0); legRX = gMix(legRX, 0);
+        } else if (p.gestureId === "laugh") {
+          var lf = Math.abs(Math.sin(gt * 7));
+          bounceY = Math.max(bounceY, lf * 0.055 * gw);
+          upperLean = gMix(upperLean, 0.34 + lf * 0.14);
+          headX = gMix(headX, -0.32 + lf * 0.2);
+          armLX = gMix(armLX, -0.55); armRX = gMix(armRX, -0.55);
+          armLZ = gMix(armLZ, -0.3); armRZ = gMix(armRZ, 0.3);
+          elbL = gMix(elbL, -1.65); elbR = gMix(elbR, -1.65);
+          p.mouth.scale.y = 1 + lf * 1.8 * gw; p.mouth.scale.x = 1 + lf * 0.5 * gw;
+        } else if (p.gestureId === "thumbs") {
+          armRX = gMix(armRX, -1.45 + Math.sin(gt * 5) * 0.08); elbR = gMix(elbR, -0.18);
+          armRZ = gMix(armRZ, 0.22);
+          headX = gMix(headX, Math.abs(Math.sin(gt * 5)) * 0.14 - 0.05);
+          bounceY = Math.max(bounceY, Math.abs(Math.sin(gt * 5)) * 0.03 * gw);
+        } else if (p.gestureId === "heartHands") {
+          armLX = gMix(armLX, -2.5); armRX = gMix(armRX, -2.5);
+          armLZ = gMix(armLZ, 0.52); armRZ = gMix(armRZ, -0.52);
+          elbL = gMix(elbL, -0.95); elbR = gMix(elbR, -0.95);
+          headZ = gMix(headZ, Math.sin(gt * 3) * 0.14);
+          bounceY = Math.max(bounceY, Math.abs(Math.sin(gt * 4.4)) * 0.045 * gw);
+        } else if (p.gestureId === "dab") {
+          armLX = gMix(armLX, -1.55); armLZ = gMix(armLZ, 0.95); elbL = gMix(elbL, -2.25);
+          armRX = gMix(armRX, -2.6); armRZ = gMix(armRZ, 0.95); elbR = gMix(elbR, -0.15);
+          headZ = gMix(headZ, 0.5); headX = gMix(headX, 0.28);
+          upperZ = gMix(upperZ, 0.22); upperYX = gMix(upperYX, 0.3);
+          kneeL = gMix(kneeL, 0.4); kneeR = gMix(kneeR, 0.15);
+        } else if (p.gestureId === "robot") {
+          var step1 = Math.round(Math.sin(gt * 4.4) * 2) / 2;
+          var step2 = Math.round(Math.cos(gt * 4.4) * 2) / 2;
+          armLX = gMix(armLX, -1.5 + step1 * 0.8); armRX = gMix(armRX, -1.5 - step1 * 0.8);
+          armLZ = gMix(armLZ, -0.85); armRZ = gMix(armRZ, 0.85);
+          elbL = gMix(elbL, -1.5 + step2 * 0.9); elbR = gMix(elbR, -1.5 - step2 * 0.9);
+          headY = gMix(headY, step2 * 0.55); headZ = gMix(headZ, step1 * 0.22);
+          upperYX = gMix(upperYX, step1 * 0.28);
+          legLX = gMix(legLX, step2 * 0.22); legRX = gMix(legRX, -step2 * 0.22);
+        } else if (p.gestureId === "kick") {
+          var kk2 = Math.max(0, Math.sin(gt * 5.2));
+          if (!sitting) {
+            legRX = gMix(legRX, -kk2 * 1.25); kneeR = gMix(kneeR, 0.25 + (1 - kk2) * 0.7);
+            legLX = gMix(legLX, 0.12); kneeL = gMix(kneeL, 0.22);
+            bounceY = Math.max(bounceY, kk2 * 0.07 * gw);
+          }
+          armLX = gMix(armLX, -0.9 - kk2 * 0.7); armRX = gMix(armRX, -0.4 + kk2 * 0.5);
+          upperLean = gMix(upperLean, -0.1); upperYX = gMix(upperYX, -kk2 * 0.35);
+        } else if (p.gestureId === "punch") {
+          var pu = Math.sin(gt * 7.5);
+          armLX = gMix(armLX, -1.55 + Math.max(0, pu) * 0.35);
+          armRX = gMix(armRX, -1.55 + Math.max(0, -pu) * 0.35);
+          elbL = gMix(elbL, -0.25 - Math.max(0, -pu) * 1.5);
+          elbR = gMix(elbR, -0.25 - Math.max(0, pu) * 1.5);
+          armLZ = gMix(armLZ, -0.18); armRZ = gMix(armRZ, 0.18);
+          upperYX = gMix(upperYX, pu * 0.42);
+          bounceY = Math.max(bounceY, Math.abs(Math.cos(gt * 7.5)) * 0.035 * gw);
+          kneeL = gMix(kneeL, 0.3); kneeR = gMix(kneeR, 0.3);
+        } else if (p.gestureId === "stretch") {
+          armLX = gMix(armLX, -2.9); armRX = gMix(armRX, -2.9);
+          armLZ = gMix(armLZ, -0.22); armRZ = gMix(armRZ, 0.22);
+          elbL = gMix(elbL, -0.1); elbR = gMix(elbR, -0.1);
+          upperZ = gMix(upperZ, Math.sin(gt * 1.6) * 0.17);
+          headX = gMix(headX, -0.34);
+          upperLean = gMix(upperLean, -0.12);
+        } else if (p.gestureId === "selfie") {
+          armRX = gMix(armRX, -1.75); armRZ = gMix(armRZ, 0.3); elbR = gMix(elbR, -0.14);
+          armLX = gMix(armLX, -2.3 + Math.sin(gt * 6) * 0.25); elbL = gMix(elbL, -0.5);
+          headZ = gMix(headZ, 0.24); headX = gMix(headX, -0.1); headY = gMix(headY, 0.12);
+          p.mouth.scale.y = 1 + 0.7 * gw; p.mouth.scale.x = 1 + 0.45 * gw;
+        }
+      }
+
       /* seated legs override (blended with standing/walking legs) */
       if (sb > 0.01) {
         legLX = legLX * (1 - sb) + (-1.48) * sb;
@@ -4980,11 +5525,26 @@ function initCafe() {
   /* ================= Main loop ================= */
   var lastFrameAt = performance.now();
   var elapsed = 0;
+  var frameEmaMs = 16, adaptAt = 0;
   function frame() {
     requestAnimationFrame(frame);
     var nowMs = performance.now();
-    var dt = Math.min((nowMs - lastFrameAt) / 1000, 0.05);
+    var rawMs = nowMs - lastFrameAt;
+    var dt = Math.min(rawMs / 1000, 0.05);
     lastFrameAt = nowMs;
+    /* keep motion smooth: if frames run long, ease resolution down a
+       notch; when there is headroom again, sharpen back up */
+    frameEmaMs = frameEmaMs * 0.92 + Math.min(rawMs, 100) * 0.08;
+    if (nowMs > adaptAt) {
+      adaptAt = nowMs + 2200;
+      if (frameEmaMs > 26 && pixelRatioNow > 1) {
+        pixelRatioNow = Math.max(1, pixelRatioNow - 0.25);
+        renderer.setPixelRatio(pixelRatioNow); resize();
+      } else if (frameEmaMs < 13.5 && pixelRatioNow < pixelRatioCap) {
+        pixelRatioNow = Math.min(pixelRatioCap, pixelRatioNow + 0.25);
+        renderer.setPixelRatio(pixelRatioNow); resize();
+      }
+    }
     elapsed += dt;
     var t = elapsed;
     try {

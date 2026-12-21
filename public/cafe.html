@@ -35,6 +35,10 @@
     box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 30px 80px rgba(0,0,0,.7);
   }
   #scene { position: absolute; inset: 0; }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    background: radial-gradient(ellipse 92% 88% at 50% 46%, transparent 62%, rgba(4,2,12,.42) 100%);
+  }
   #scene canvas { display: block; touch-action: none; }
 
   /* TikTok safe-area guides (broadcast mode) */
@@ -146,12 +150,67 @@
     opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s;
   }
   body.mode-viewer #giftBanner { display: block; }
+  /* small gift menu on the side of the viewer screen: icon + short effect,
+     translucent so it never covers the cafe or spoils the live */
+  #giftMenu {
+    position: fixed; z-index: 24; top: 14%; inset-inline-start: 7px;
+    display: none; flex-direction: column; gap: 1px;
+    background: rgba(10,7,26,.52); border: 1px solid rgba(255,255,255,.13);
+    border-radius: 14px; padding: 5px 6px; pointer-events: none;
+    max-width: 52vw;
+  }
+  body.mode-viewer #giftMenu { display: flex; }
+  .gift-menu-row {
+    display: flex; align-items: center; gap: 5px;
+    padding: 2px 5px; border-radius: 9px;
+    transition: background .3s, transform .3s;
+  }
+  .gift-menu-row svg { width: 19px; height: 19px; flex: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+  .gift-menu-row .gm-text {
+    display: flex; align-items: baseline; gap: 4px; min-width: 0; line-height: 1.3;
+  }
+  .gift-menu-row .gm-gift {
+    font-size: 11px; font-weight: 900; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,.85); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 96px;
+  }
+  .gift-menu-row .gm-fx {
+    font-size: 10px; font-weight: 800; color: #ffe9a8;
+    text-shadow: 0 1px 4px rgba(0,0,0,.85); white-space: nowrap;
+  }
+  .gift-menu-row .gm-fx::before { content: "· "; color: rgba(255,255,255,.65); }
+  .gift-menu-row.flash {
+    background: rgba(255,205,64,.34);
+    box-shadow: 0 0 0 1.5px rgba(255,205,64,.8), 0 4px 16px rgba(0,0,0,.45);
+    transform: scale(1.07);
+  }
+  @media (max-height: 560px) {
+    #giftMenu { top: 9%; padding: 4px 5px; }
+    .gift-menu-row { padding: 1px 4px; }
+    .gift-menu-row svg { width: 16px; height: 16px; }
+    .gift-menu-row .gm-gift { font-size: 10px; }
+    .gift-menu-row .gm-fx { font-size: 9px; }
+  }
+  @media (min-width: 900px) {
+    #giftMenu { top: 15%; inset-inline-start: 14px; }
+    .gift-menu-row svg { width: 22px; height: 22px; }
+    .gift-menu-row .gm-gift { font-size: 12.5px; max-width: 130px; }
+    .gift-menu-row .gm-fx { font-size: 11.5px; }
+  }
   body.mode-viewer #giftBanner.show { opacity: 1; transform: none; }
   #exitCorner {
-    position: fixed; z-index: 40; top: 0; inset-inline-start: 0; width: 72px; height: 72px;
-    display: none; background: transparent; border: 0; padding: 0; min-height: 0;
+    position: fixed; z-index: 40;
+    top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-start: 10px;
+    display: none; min-height: 44px; padding: 8px 18px; border-radius: 999px;
+    background: rgba(13,9,32,.82); border: 1.5px solid rgba(255,255,255,.45);
+    color: #fff; font-weight: 900; font-size: 15px; backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.55);
+    opacity: 1; transition: opacity .6s;
   }
   body.mode-viewer #exitCorner { display: block; }
+  /* Fades almost away during the live so viewers barely see it;
+     any tap on the screen brings it back. */
+  body.mode-viewer #exitCorner.dimmed { opacity: .12; }
 
   /* ===== Announcement + toast ===== */
   #announce {
@@ -418,6 +477,7 @@
 <div id="stageWrap">
   <div id="stage">
     <div id="scene"></div>
+    <div id="vignette"></div>
     <div id="guides">
       <div class="topzone">منطقة عنوان البث</div>
       <div class="rail">أزرار TikTok</div>
@@ -438,10 +498,10 @@
       <b>دخولك انت — صاحب البث</b>
       <span>تشغّل الأغاني، تعدّل الهدايا والتفاصيل، وتتحكم في الكاميرا والبث. المشاهدين ما يشوفوش الشاشة دي.</span>
     </button>
-    <p style="margin:4px 0 0;font-size:13px">افتح شاشة المشاهدين للبث، وافتح دخولك في تاب تاني على نفس المتصفح عشان تحكمك يوصلها على طول.</p>
+    <p style="margin:4px 0 0;font-size:13px">جرّب براحتك: من أي شاشة تقدر ترجع هنا بزرار «رجوع» اللي فوق. وللبث افتح شاشة المشاهدين، وافتح دخولك في تاب تاني عشان تحكمك يوصلها.</p>
   </div>
 </div>
-<button id="exitCorner" aria-label="الرجوع لاختيار الدخول"></button>
+<button id="exitCorner" aria-label="الرجوع لاختيار الدخول">رجوع</button>
 
 <header id="hud">
   <span class="pill"><span class="live-dot"></span> المشاهدين <b id="viewers">٠</b></span>
@@ -459,6 +519,7 @@
   <button class="tool-btn" id="musicBtn">الأغاني</button>
   <button class="tool-btn" id="broadcastBtn">شاشة المشاهدين</button>
   <button class="tool-btn" id="guidesBtn">مناطق TikTok</button>
+  <button class="tool-btn" id="backToChooserBtn">رجوع لاختيار الدخول</button>
 </header>
 
 <div id="liveBanner" data-state="connecting" aria-live="polite">بنتصل بالموصّل الحقيقي…</div>
@@ -472,6 +533,7 @@
   <button data-view="tour">جولة الكاميرا</button>
 </nav>
 
+<div id="giftMenu" aria-label="قائمة الهدايا وتأثيرها"></div>
 <div id="giftBanner" aria-live="polite"></div>
 <div id="chatFeed" aria-live="off"></div>
 <div id="announce" aria-live="polite"></div>
@@ -521,9 +583,9 @@
 
     <div class="tabpage" id="page-gifts">
       <div class="host-scroll">
-        <p class="host-section-title">تعديل الهدايا — الاسم والتأثير والسعر بالعملات</p>
+        <p class="host-section-title">ربط الهدايا بالتأثيرات — بالاسم مش بالعملات</p>
         <div id="giftEditList"></div>
-        <p class="store-note">أي تعديل بيتنفذ على طول عندك وعلى شاشة المشاهدين. زرار «تجربة» بيوريك شكل الهدية قبل اللايف.</p>
+        <p class="store-note">كل تأثير مربوط باسم هدية معينة من تيك توك: اكتب اسم الهدية زي ما بيظهر في اللايف (مثال Money Gun لمسدس الشرار)، وجنبه أسماء بديلة مفصولة بفاصلة لو الاسم بييجي بصيغ مختلفة. عدد العملات مش بيحدد التأثير خالص — بيتحسب معلومة بس. أي تعديل بيتنفذ على طول عندك وعلى شاشة المشاهدين، وزرار «تجربة» بيوريك شكل الهدية قبل اللايف.</p>
         <p class="host-section-title">أكواد الشات — المشاهد يكتب الكود فيحصل التفاعل</p>
         <div id="commandEditList"></div>
         <p class="store-note">حط الأكواد دي في تعليق مثبّت في اللايف. المشاهد يقدر يكتب كمان: «ارقص» «اقعد» «قوم» «هات قهوة» «روح ترابيزة ٥» — كل واحد يتحكم في شخصيته بس، وعلى شاشة المشاهدين بيظهر نوع التفاعل بس.</p>
@@ -575,7 +637,7 @@
             <li>شاشة المشاهدين هي اللي تتعرض في اللايف: الكافيه بس، من غير لوحة تحكم ولا كلام زيادة.</li>
             <li>دخولك انت يفضل في تاب تاني: أغاني وتعديل هدايا وكاميرا، والمشاهدين ما يشوفوهوش.</li>
             <li>الاتصال بالموصّل الحقيقي بيحصل لوحده. اطلع لايف من @gamal.manga والدخول والتعليقات والهدايا هتدخل الكافيه بأسامي أصحابها.</li>
-            <li>للخروج من شاشة المشاهدين: دوس مطولًا على الركن اللي فوق شمال.</li>
+            <li>للرجوع من أي شاشة لاختيار الدخول: دوس زرار «رجوع» اللي فوق. في شاشة المشاهدين بيبهت لوحده بعد ثواني عشان اللايف يفضل نضيف، وأي لمسة على الشاشة بتظهره تاني.</li>
           </ol>
           <div id="eventLog"><p class="empty-note">أحداث اللايف هتظهر هنا أول ما توصل…</p></div>
         </div>
@@ -601,9 +663,11 @@ window.__cafeSetMode = function (mode) {
   window.__cafeMode = mode;
   document.body.classList.remove("mode-choose", "mode-viewer", "mode-host");
   document.body.classList.add("mode-" + mode);
-  if (mode === "viewer" || mode === "host") {
-    try { history.replaceState(null, "", "#" + mode); } catch (e) {}
-  }
+  try {
+    if (mode === "viewer" || mode === "host") history.replaceState(null, "", "#" + mode);
+    else history.replaceState(null, "", location.pathname + location.search);
+  } catch (e) {}
+  if (mode === "viewer" && window.__cafeShowExit) window.__cafeShowExit();
   if (window.__cafeApplyMode) window.__cafeApplyMode(mode);
 };
 (function () {
@@ -612,14 +676,25 @@ window.__cafeSetMode = function (mode) {
   else if (h === "host" || h === "control" || h === "تحكم") window.__cafeSetMode("host");
   document.getElementById("enterViewerBtn").addEventListener("click", function () { window.__cafeSetMode("viewer"); });
   document.getElementById("enterHostBtn").addEventListener("click", function () { window.__cafeSetMode("host"); });
-  var cornerTimer = null;
   var corner = document.getElementById("exitCorner");
-  corner.addEventListener("pointerdown", function () {
-    cornerTimer = setTimeout(function () { window.__cafeSetMode("choose"); }, 1200);
+  var dimTimer = null;
+  function showExitButton() {
+    corner.classList.remove("dimmed");
+    clearTimeout(dimTimer);
+    dimTimer = setTimeout(function () { corner.classList.add("dimmed"); }, 5000);
+  }
+  corner.addEventListener("click", function () { window.__cafeSetMode("choose"); });
+  document.getElementById("backToChooserBtn").addEventListener("click", function () {
+    window.__cafeSetMode("choose");
   });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
-    corner.addEventListener(ev, function () { clearTimeout(cornerTimer); });
+  document.addEventListener("pointerdown", function () {
+    if (window.__cafeMode === "viewer") showExitButton();
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && window.__cafeMode !== "choose") window.__cafeSetMode("choose");
+  });
+  window.__cafeShowExit = showExitButton;
+  if (window.__cafeMode === "viewer") showExitButton();
   window.addEventListener("hashchange", function () {
     var hh = (location.hash || "").replace("#", "").toLowerCase();
     if (hh === "viewer") window.__cafeSetMode("viewer");
@@ -669,15 +744,19 @@ function initCafe() {
     cafeName: "شارع احلام العصر",
     welcome: "اللايف بدأ — أهلًا بيكم في شارع احلام العصر!",
     vipMinutes: 2.5,
+    /* Gifts are bound by their TikTok NAME, never by coin count.
+       Each effect names the exact gift that triggers it; the host can
+       rebind any gift name (plus aliases) from his panel. Coins are
+       only recorded as information (totals / ranking). */
     tiers: {
-      drink:     { label: "مشروب وكونفيتي",        min: 1 },
-      outfit:    { label: "تغيير لبس",              min: 5 },
-      table:     { label: "ترقية طاولة",            min: 30 },
-      spotlight: { label: "رقصة وسبوت لايت",        min: 100 },
-      spark:     { label: "مسدس شرار — نافورة شرار", min: 199 },
-      vip:       { label: "مقعد VIP مؤقت",          min: 299 },
-      dj:        { label: "استحواذ على الـ DJ",     min: 1000 },
-      castle:    { label: "الكافيه كله باسم الداعم", min: 5000 }
+      drink:     { label: "مشروب وكونفيتي",         short: "مشروب",      gift: "Rose",           aliases: "وردة,الوردة,rose" },
+      outfit:    { label: "تغيير لبس",              short: "تغيير لبس",  gift: "Sunglasses",     aliases: "نظارة,نظارة شمس,sunglasses,shades" },
+      table:     { label: "ترقية طاولة",            short: "طاولة أحسن", gift: "Perfume",        aliases: "عطر,برفان,perfume,قهوة,coffee" },
+      spotlight: { label: "رقصة وسبوت لايت",        short: "رقصة وسبوت", gift: "Hand Hearts",    aliases: "قلب,قلوب,ايد قلب,hand hearts,heart" },
+      spark:     { label: "مسدس شرار — نافورة شرار", short: "مسدس شرار", gift: "Money Gun",      aliases: "مسدس فلوس,مسدس الشرار,money gun,spark gun" },
+      vip:       { label: "مقعد VIP مؤقت",          short: "مقعد VIP",   gift: "Sports Car",     aliases: "سيارة,عربية,سيارة رياضية,sports car,car" },
+      dj:        { label: "استحواذ على الـ DJ",     short: "استحواذ DJ", gift: "Lion",           aliases: "الأسد,اسد,lion" },
+      castle:    { label: "الكافيه كله باسم الداعم", short: "الكافيه كله", gift: "TikTok Universe", aliases: "الكون,يونيفرس,قلعة,القلعة,tiktok universe,universe,castle" }
     },
     commands: {
       dance:  { label: "رقص",       code: "!رقص",   on: true },
@@ -703,34 +782,90 @@ function initCafe() {
       sofa:  { label: "الكنبة",        aliases: "كنبة,الكنبة,الكنب", on: true }
     }
   };
-  function tierMin(tier) {
-    return SETTINGS.tiers[tier] ? SETTINGS.tiers[tier].min : 1;
+  /* forgiving gift-name matching: case, Arabic letter forms, diacritics,
+     punctuation, spacing and small wording differences are ignored */
+  function normGiftName(t) {
+    return String(t || "").toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/[^a-z0-9؀-ۿ]+/g, " ")
+      .replace(/\s+/g, " ").trim();
   }
-  function tierForCoins(coins) {
-    if (coins >= tierMin("castle")) return "castle";
-    if (coins >= tierMin("dj")) return "dj";
-    if (coins >= tierMin("vip")) return "vip";
-    if (coins >= tierMin("spark")) return "spark";
-    if (coins >= tierMin("spotlight")) return "spotlight";
-    if (coins >= tierMin("table")) return "table";
-    if (coins >= tierMin("outfit")) return "outfit";
-    return "drink";
+  function giftNamesFor(tier) {
+    var cfg = SETTINGS.tiers[tier];
+    if (!cfg) return [];
+    return [cfg.gift].concat(String(cfg.aliases || "").split(","))
+      .map(normGiftName).filter(Boolean);
+  }
+  function effectForGiftName(name) {
+    var n = normGiftName(name);
+    if (!n) return null;
+    var compact = n.replace(/ /g, "");
+    var tiers = Object.keys(SETTINGS.tiers);
+    var i, j, names;
+    for (i = 0; i < tiers.length; i++) {           /* exact / compact match */
+      names = giftNamesFor(tiers[i]);
+      for (j = 0; j < names.length; j++)
+        if (n === names[j] || compact === names[j].replace(/ /g, "")) return tiers[i];
+    }
+    for (i = 0; i < tiers.length; i++) {           /* contained either way */
+      names = giftNamesFor(tiers[i]);
+      for (j = 0; j < names.length; j++) {
+        var a = names[j];
+        if (a.length >= 3 && (n.indexOf(a) >= 0 || a.indexOf(n) >= 0)) return tiers[i];
+      }
+    }
+    var tokens = n.split(" ");
+    for (i = 0; i < tiers.length; i++) {           /* shared meaningful word */
+      names = giftNamesFor(tiers[i]);
+      for (j = 0; j < names.length; j++) {
+        var words = names[j].split(" ");
+        for (var w = 0; w < words.length; w++)
+          if (words[w].length >= 4 && tokens.indexOf(words[w]) >= 0) return tiers[i];
+      }
+    }
+    return null;
   }
 
   /* ================= Renderer / scene ================= */
   var stage = $("stage"), sceneEl = $("scene");
+  var isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 760;
   var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 1.6));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.14;
   sceneEl.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b0718);
   scene.fog = new THREE.Fog(0x0b0718, 34, 62);
+
+  /* image-based lighting from a tiny procedural room: warm ceiling,
+     pink/cyan neon walls — gives every material real reflections for
+     almost no per-frame cost */
+  try {
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x14102a);
+    function envPanel(color, intensity, w, h, x, y, z, ry, rx) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.rotation.y = ry || 0; m.rotation.x = rx || 0;
+      envScene.add(m);
+    }
+    envPanel(0xffe2b8, 5.5, 10, 6, 0, 6, 0, 0, Math.PI / 2);   /* warm ceiling lights */
+    envPanel(0xfe2c55, 2.6, 12, 5, -8, 3, 0, Math.PI / 2);    /* pink neon wall */
+    envPanel(0x25f4ee, 2.4, 12, 5, 8, 3, 0, -Math.PI / 2);    /* cyan neon wall */
+    envPanel(0xffd94d, 1.8, 10, 4, 0, 3, -8, 0);              /* golden stage */
+    envPanel(0x3a2a6e, 1.2, 12, 8, 0, -4, 0, 0, -Math.PI / 2);/* floor bounce */
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.5;
+    pmrem.dispose();
+  } catch (e) { /* lights below still carry the scene */ }
 
   var camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
   camera.position.set(0, 5.9, 17.4);
@@ -756,15 +891,20 @@ function initCafe() {
 
 
   /* ================= Lights ================= */
-  scene.add(new THREE.HemisphereLight(0x8f7bff, 0x1a0f2e, 0.55));
-  scene.add(new THREE.AmbientLight(0xffe6c4, 0.22));
+  scene.add(new THREE.HemisphereLight(0x9a86ff, 0x241335, 0.5));
+  scene.add(new THREE.AmbientLight(0xffe6c4, 0.12));
 
   var keySpot = new THREE.SpotLight(0xfff1d6, 260, 60, 0.85, 0.55, 1.6);
   keySpot.position.set(0, 11, 6);
   keySpot.target.position.set(0, 0, -6);
   keySpot.castShadow = true;
-  keySpot.shadow.mapSize.set(1024, 1024);
-  keySpot.shadow.bias = -0.0004;
+  var shadowRes = 1024;
+  keySpot.shadow.mapSize.set(shadowRes, shadowRes);
+  keySpot.shadow.bias = -0.0003;
+  keySpot.shadow.normalBias = 0.025;
+  keySpot.shadow.radius = 5;
+  keySpot.shadow.camera.near = 3;
+  keySpot.shadow.camera.far = 32;
   scene.add(keySpot, keySpot.target);
 
   var pinkLight = new THREE.PointLight(0xfe2c55, 90, 34, 1.8);
@@ -805,7 +945,7 @@ function initCafe() {
     draw(c.getContext("2d"), w, h);
     var t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
   function box(w, h, d, material, x, y, z, parent) {
@@ -833,47 +973,88 @@ function initCafe() {
   /* ================= The cafe ================= */
   var ROOM = { w: 26, d: 38, h: 9 }; // x: ±13, z: -17.5 .. 20.5
 
-  var floorTex = canvasTex(512, 512, function (g) {
-    g.fillStyle = "#171126"; g.fillRect(0, 0, 512, 512);
-    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
-      g.fillStyle = (i + j) % 2 ? "#1b1430" : "#140f24";
-      g.fillRect(i * 128, j * 128, 128, 128);
+  var floorTex = canvasTex(1024, 1024, function (g) {
+    /* dark polished marble tiles with veins + brass grout */
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      var x0 = i * 512, y0 = j * 512;
+      var grad = g.createLinearGradient(x0, y0, x0 + 512, y0 + 512);
+      if ((i + j) % 2) { grad.addColorStop(0, "#211840"); grad.addColorStop(1, "#181130"); }
+      else { grad.addColorStop(0, "#1a1334"); grad.addColorStop(1, "#120c26"); }
+      g.fillStyle = grad; g.fillRect(x0, y0, 512, 512);
+      for (var v = 0; v < 26; v++) {
+        g.strokeStyle = "rgba(220,210,255," + (0.03 + Math.random() * 0.09) + ")";
+        g.lineWidth = 0.8 + Math.random() * 1.8;
+        g.beginPath();
+        var vx = x0 + Math.random() * 512, vy = y0;
+        g.moveTo(vx, vy);
+        while (vy < y0 + 512) { vy += 40 + Math.random() * 70; vx += (Math.random() - 0.5) * 90; g.lineTo(vx, vy); }
+        g.stroke();
+      }
+      for (var sp2 = 0; sp2 < 260; sp2++) {
+        g.fillStyle = "rgba(255,225,160," + Math.random() * 0.14 + ")";
+        g.fillRect(x0 + Math.random() * 512, y0 + Math.random() * 512, 1.6, 1.6);
+      }
     }
-    g.strokeStyle = "rgba(255,205,64,.28)"; g.lineWidth = 2;
-    for (var k = 0; k <= 4; k++) {
-      g.beginPath(); g.moveTo(k * 128, 0); g.lineTo(k * 128, 512); g.stroke();
-      g.beginPath(); g.moveTo(0, k * 128); g.lineTo(512, k * 128); g.stroke();
-    }
+    g.strokeStyle = "rgba(255,205,64,.5)"; g.lineWidth = 3;
+    [0, 512, 1024].forEach(function (p) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 1024); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(1024, p); g.stroke();
+    });
+    g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 7;
+    [0, 512, 1024].forEach(function (p) {
+      g.beginPath(); g.moveTo(p + 5, 0); g.lineTo(p + 5, 1024); g.stroke();
+      g.beginPath(); g.moveTo(0, p + 5); g.lineTo(1024, p + 5); g.stroke();
+    });
   });
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-  floorTex.repeat.set(4, 6);
-  var floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(ROOM.w, ROOM.d),
-    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.32, metalness: 0.15 })
-  );
+  floorTex.repeat.set(3.25, 4.75);
+  var floorMat = new THREE.MeshStandardMaterial({
+    map: floorTex, roughness: 0.26, metalness: 0.05, envMapIntensity: 0.6
+  });
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = 1.5;
   floor.receiveShadow = true;
   scene.add(floor);
 
   /* central carpet aisle */
-  var carpetTex = canvasTex(256, 512, function (g, w, h) {
-    g.fillStyle = "#7a0f2e"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#8f1238"; g.fillRect(22, 0, w - 44, h);
-    g.strokeStyle = "#ffd94d"; g.lineWidth = 5;
-    g.strokeRect(14, 6, w - 28, h - 12);
-    g.strokeStyle = "rgba(37,244,238,.8)"; g.lineWidth = 3;
-    g.strokeRect(30, 6, w - 60, h - 12);
-    g.fillStyle = "rgba(255,217,77,.85)";
-    for (var y = 40; y < h; y += 86) {
-      g.save(); g.translate(w / 2, y); g.rotate(Math.PI / 4);
-      g.fillRect(-13, -13, 26, 26); g.restore();
+  var carpetTex = canvasTex(512, 1024, function (g, w, h) {
+    g.fillStyle = "#560b22"; g.fillRect(0, 0, w, h);
+    /* woven noise */
+    for (var n = 0; n < 5200; n++) {
+      g.fillStyle = Math.random() < 0.5 ? "rgba(255,120,150,.07)" : "rgba(0,0,0,.12)";
+      g.fillRect(Math.random() * w, Math.random() * h, 2.4, 2.4);
+    }
+    g.fillStyle = "#6d102c"; g.fillRect(46, 0, w - 92, h);
+    /* border bands with diamond pattern */
+    [18, w - 18].forEach(function (bx) {
+      g.fillStyle = "#4a0819"; g.fillRect(bx - 16, 0, 32, h);
+      g.fillStyle = "#ffd94d";
+      for (var y = 26; y < h; y += 52) {
+        g.save(); g.translate(bx, y); g.rotate(Math.PI / 4); g.fillRect(-8, -8, 16, 16); g.restore();
+      }
+    });
+    g.strokeStyle = "#ffd94d"; g.lineWidth = 6; g.strokeRect(42, 4, w - 84, h - 8);
+    g.strokeStyle = "rgba(37,244,238,.75)"; g.lineWidth = 3; g.strokeRect(62, 4, w - 124, h - 8);
+    /* central medallions */
+    for (var my = 128; my < h; my += 256) {
+      g.save(); g.translate(w / 2, my);
+      g.strokeStyle = "rgba(255,217,77,.9)"; g.lineWidth = 5;
+      g.beginPath(); g.arc(0, 0, 74, 0, 7); g.stroke();
+      g.strokeStyle = "rgba(37,244,238,.65)"; g.lineWidth = 3;
+      g.beginPath(); g.arc(0, 0, 58, 0, 7); g.stroke();
+      g.fillStyle = "rgba(255,217,77,.9)";
+      g.save(); g.rotate(Math.PI / 4); g.fillRect(-30, -30, 60, 60); g.restore();
+      g.fillStyle = "#6d102c";
+      g.save(); g.rotate(Math.PI / 4); g.fillRect(-18, -18, 36, 36); g.restore();
+      g.fillStyle = "#ffd94d"; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill();
+      g.restore();
     }
   });
   carpetTex.wrapT = THREE.RepeatWrapping; carpetTex.repeat.set(1, 3);
   var carpet = new THREE.Mesh(
     new THREE.PlaneGeometry(3.6, 24.5),
-    new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.96, envMapIntensity: 0.15 })
   );
   carpet.rotation.x = -Math.PI / 2;
   carpet.position.set(0, 0.015, 5.6);
@@ -881,23 +1062,48 @@ function initCafe() {
   scene.add(carpet);
 
   /* walls with arched panels */
-  var wallTex = canvasTex(512, 256, function (g, w, h) {
-    g.fillStyle = "#150e2c"; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 4; i++) {
-      var x = i * 128 + 16;
-      g.fillStyle = "#1d1440";
-      g.beginPath();
-      g.moveTo(x, h); g.lineTo(x, 90);
-      g.arc(x + 48, 90, 48, Math.PI, 0);
-      g.lineTo(x + 96, h); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(255,205,64,.4)"; g.lineWidth = 3; g.stroke();
+  var wallTex = canvasTex(1024, 512, function (g, w, h) {
+    var grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#1b1238"); grad.addColorStop(0.72, "#150e2c"); grad.addColorStop(1, "#0f0a20");
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    /* subtle damask dots */
+    g.fillStyle = "rgba(190,170,255,.06)";
+    for (var dx = 32; dx < w; dx += 64) for (var dy = 30; dy < h - 90; dy += 64) {
+      g.save(); g.translate(dx + ((dy / 64) % 2) * 32, dy); g.rotate(Math.PI / 4);
+      g.fillRect(-5, -5, 10, 10); g.restore();
     }
+    for (var i = 0; i < 4; i++) {
+      var x = i * 256 + 34;
+      /* arched panel with inner glow gradient */
+      var pg = g.createLinearGradient(0, 40, 0, h);
+      pg.addColorStop(0, "#2a1c56"); pg.addColorStop(1, "#1a1138");
+      g.fillStyle = pg;
+      g.beginPath();
+      g.moveTo(x, h - 74); g.lineTo(x, 150);
+      g.arc(x + 94, 150, 94, Math.PI, 0);
+      g.lineTo(x + 188, h - 74); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(255,205,64,.55)"; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = "rgba(255,205,64,.22)"; g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x + 16, h - 74); g.lineTo(x + 16, 156);
+      g.arc(x + 94, 156, 78, Math.PI, 0);
+      g.lineTo(x + 172, h - 74); g.stroke();
+      /* sconce glow dot inside arch */
+      var sg2 = g.createRadialGradient(x + 94, 190, 4, x + 94, 190, 66);
+      sg2.addColorStop(0, "rgba(255,205,120,.5)"); sg2.addColorStop(1, "rgba(255,205,120,0)");
+      g.fillStyle = sg2; g.beginPath(); g.arc(x + 94, 190, 66, 0, 7); g.fill();
+    }
+    /* wainscot + brass rail */
+    g.fillStyle = "#100a22"; g.fillRect(0, h - 74, w, 74);
+    g.fillStyle = "rgba(255,205,64,.75)"; g.fillRect(0, h - 78, w, 4);
+    g.fillStyle = "rgba(255,255,255,.05)";
+    for (var px = 20; px < w; px += 128) g.fillRect(px, h - 60, 88, 44);
   });
   wallTex.wrapS = THREE.RepeatWrapping;
   function wall(w, x, z, ry, repeat) {
     var t = wallTex.clone(); t.needsUpdate = true; t.repeat.set(repeat, 1);
     var m = new THREE.Mesh(new THREE.PlaneGeometry(w, ROOM.h),
-      new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }));
+      new THREE.MeshStandardMaterial({ map: t, roughness: 0.82, envMapIntensity: 0.35 }));
     m.position.set(x, ROOM.h / 2, z); m.rotation.y = ry;
     m.receiveShadow = true;
     scene.add(m);
@@ -1042,16 +1248,34 @@ function initCafe() {
     var g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1);
     cyl(0.34, 0.26, 0.55, mat(0x8a5a2b, 0.8), 0, 0.28, 0, g, 14);
     cyl(0.05, 0.07, 0.8, mat(0x4a3220, 0.9), 0, 0.9, 0, g, 8);
-    for (var i = 0; i < 7; i++) {
-      var leaf = sph(rand(0.3, 0.48), mat(pick([0x1d7a4f, 0x24965f, 0x17603e]), 0.85),
-        rand(-0.4, 0.4), rand(1.35, 1.95), rand(-0.4, 0.4), g);
-      leaf.scale.y = 0.75;
+    for (var i = 0; i < 14; i++) {
+      var la = (i / 14) * Math.PI * 2 + rand(-0.2, 0.2);
+      var leaf = sph(0.3, mat(pick([0x1d7a4f, 0x24965f, 0x17603e, 0x2e8b57]), 0.8),
+        Math.cos(la) * rand(0.12, 0.42), rand(1.3, 2.0), Math.sin(la) * rand(0.12, 0.42), g);
+      leaf.scale.set(0.32, rand(1.1, 1.7), 0.55);
+      leaf.rotation.set(rand(-0.5, 0.5), la, rand(-0.55, 0.55));
     }
     scene.add(g);
   }
   plant(-11.6, 17.5, 1.25); plant(11.6, 17.5, 1.25);
   plant(-11.8, -14.5, 1.1); plant(11.8, -14.5, 1.1);
   plant(-3.6, 17.8, 0.9); plant(3.6, 17.8, 0.9);
+
+  /* dust motes drifting in the spotlights */
+  var dustGeo = new THREE.BufferGeometry();
+  var DUST_N = 240, dustPos = new Float32Array(DUST_N * 3);
+  for (var di = 0; di < DUST_N; di++) {
+    dustPos[di * 3] = rand(-11, 11);
+    dustPos[di * 3 + 1] = rand(0.4, 7.6);
+    dustPos[di * 3 + 2] = rand(-15, 16);
+  }
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color: 0xffe2b8, size: 0.035, transparent: true, opacity: 0.5,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  dust.frustumCulled = false;
+  scene.add(dust);
 
   /* ================= DJ stage + supporter screens ================= */
   var screenCanvas = document.createElement("canvas");
@@ -1193,7 +1417,8 @@ function initCafe() {
     var g = new THREE.Group();
     g.position.set(x, y, z); g.rotation.y = ry || 0;
     var seatMat = opts.gold ? mat(0xb8860b, 0.32, 0.85) : mat(opts.color || 0x3b2a6e, 0.65);
-    var cushMat = ownMat(opts.cushion || 0x7a0f2e, 0.85);
+    var cushMat = ownMat(opts.cushion || 0x7a0f2e, 0.92);
+    cushMat.envMapIntensity = 0.25;
     box(0.72, 0.14, 0.68, cushMat, 0, 0.56, 0, g);
     var back = box(0.72, opts.throne ? 1.5 : 0.95, 0.13, cushMat, 0, opts.throne ? 1.28 : 1.02, -0.33, g);
     back.rotation.x = -0.07;
@@ -1241,8 +1466,25 @@ function initCafe() {
 
   /* ================= Tables left & right + bar + sofas ================= */
   var tableSpots = []; // {x,z} for ambient seating
+  var marbleTopTex = canvasTex(256, 256, function (g, w, h) {
+    g.fillStyle = "#f3ead8"; g.fillRect(0, 0, w, h);
+    for (var v = 0; v < 22; v++) {
+      g.strokeStyle = "rgba(140,125,105," + (0.12 + Math.random() * 0.25) + ")";
+      g.lineWidth = 0.8 + Math.random() * 1.6;
+      g.beginPath();
+      var vx = Math.random() * w, vy = 0; g.moveTo(vx, vy);
+      while (vy < h) { vy += 26 + Math.random() * 40; vx += (Math.random() - 0.5) * 60; g.lineTo(vx, vy); }
+      g.stroke();
+    }
+  });
+  var marbleTopMat = new THREE.MeshStandardMaterial({
+    map: marbleTopTex, roughness: 0.14, metalness: 0.05, envMapIntensity: 1.1
+  });
   function makeTable(x, z) {
-    cyl(0.95, 0.95, 0.07, mat(0xf3ead8, 0.35), x, 0.78, z, scene, 26);
+    cyl(0.95, 0.95, 0.07, marbleTopMat, x, 0.78, z, scene, 26);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.022, 8, 36), mat(0xd4a017, 0.28, 0.9));
+    rim.rotation.x = Math.PI / 2; rim.position.set(x, 0.8, z);
+    scene.add(rim);
     cyl(0.07, 0.09, 0.75, mat(0x8a6a1a, 0.4, 0.8), x, 0.38, z, scene, 12);
     cyl(0.4, 0.45, 0.06, mat(0x8a6a1a, 0.4, 0.8), x, 0.03, z, scene, 18);
     /* cups + hookah-ish centerpiece */
@@ -1267,7 +1509,13 @@ function initCafe() {
     box(1.3, 0.09, 6.6, mat(0xffd94d, 0.3, 0.8), 12.2, 1.2, -8.5);
     for (var i = 0; i < 14; i++) {
       var c = pick([0x25f4ee, 0xfe2c55, 0xffd94d, 0x7CFC9A, 0xb5179e]);
-      cyl(0.07, 0.07, rand(0.32, 0.5), emissiveMat(c, 0.85), 12.45, 1.45, -11.2 + i * 0.42, scene, 10).castShadow = false;
+      var bottleH = rand(0.32, 0.5);
+      var bottleMat = new THREE.MeshStandardMaterial({
+        color: c, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.82,
+        emissive: c, emissiveIntensity: 0.35, envMapIntensity: 1.6
+      });
+      cyl(0.07, 0.075, bottleH, bottleMat, 12.45, 1.25 + bottleH / 2, -11.2 + i * 0.42, scene, 12).castShadow = false;
+      cyl(0.025, 0.045, 0.14, bottleMat, 12.45, 1.32 + bottleH, -11.2 + i * 0.42, scene, 10).castShadow = false;
     }
     for (var s = 0; s < 4; s++) {
       cyl(0.34, 0.34, 0.1, mat(0x8f1238, 0.8), 11.35, 0.82, -10.6 + s * 1.45, scene, 16);
@@ -1317,156 +1565,467 @@ function initCafe() {
     scene.add(shopSign);
   })();
 
-  /* ================= People ================= */
-  var SKINS = [0xf2c79b, 0xe0ac7e, 0xc98a5a, 0xa96f42, 0x8a5632, 0xffdbb8];
+  /* ================= People =================
+     Procedural, articulated characters with diverse identities:
+     Egyptian galabeya + taqiyah, Gulf thobe + ghutra/agal (Qatar, Bahrain,
+     Kuwait, UAE, Saudi styles), abaya, hijab, modest dresses, suits and
+     modern casual — men and women, young to older, varied skin tones, hair,
+     beards, glasses, heights and builds. Shared geometries/materials and a
+     modest part count keep 50 characters light on a phone. */
+  var SKINS = [0xffdbb8, 0xf6cf9f, 0xf2c79b, 0xe8b384, 0xe0ac7e, 0xd69a68,
+    0xc98a5a, 0xb97a4e, 0xa96f42, 0x96603a, 0x8a5632, 0x74452a];
   var OUTFIT_COLORS = [0x1c2a6e, 0x7a0f2e, 0x0e5e63, 0x3b0764, 0x8a5a2b, 0x14532d,
     0xb5179e, 0xd97706, 0x334155, 0x9f1239, 0x155e75, 0x5b21b6];
-  var HAIR_COLORS = [0x14100c, 0x2b1a10, 0x4a2c14, 0x6b4423, 0x111111, 0x3a3a3a];
+  var HAIR_COLORS = [0x14100c, 0x1d130c, 0x2b1a10, 0x3d2412, 0x4a2c14, 0x5d3a1a, 0x111111];
   var people = []; // animated registry
 
   var geoCache = {};
   function capsule(r, len) {
-    var k = r + "|" + len;
-    if (!geoCache[k]) geoCache[k] = new THREE.CapsuleGeometry(r, len, 6, 14);
+    var k = "c" + r + "|" + len;
+    if (!geoCache[k]) geoCache[k] = new THREE.CapsuleGeometry(r, len, 5, 12);
     return geoCache[k];
+  }
+  var unitSphere = new THREE.SphereGeometry(1, 20, 14);
+  var unitSphereLow = new THREE.SphereGeometry(1, 12, 9);
+  var unitBox = new THREE.BoxGeometry(1, 1, 1);
+  /* shared fabric weave bump + ghutra check + blob shadow */
+  var fabricBump = canvasTex(128, 128, function (g, w, h) {
+    g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < w; i += 3) {
+      g.fillStyle = i % 6 ? "#8c8c8c" : "#737373";
+      g.fillRect(i, 0, 1, h); g.fillRect(0, i, w, 1);
+    }
+  });
+  fabricBump.wrapS = fabricBump.wrapT = THREE.RepeatWrapping;
+  fabricBump.repeat.set(6, 6);
+  var ghutraCheckTex = canvasTex(128, 128, function (g, w, h) {
+    g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(178,34,52,.85)";
+    for (var i = 0; i < w; i += 16) { g.fillRect(i, 0, 3, h); g.fillRect(0, i, w, 3); }
+    g.fillStyle = "rgba(178,34,52,.35)";
+    for (var j = 8; j < w; j += 16) { g.fillRect(j, 0, 1, h); g.fillRect(0, j, w, 1); }
+  });
+  ghutraCheckTex.wrapS = ghutraCheckTex.wrapT = THREE.RepeatWrapping;
+  ghutraCheckTex.repeat.set(3, 3);
+  var blobTex = canvasTex(128, 128, function (g) {
+    var grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, "rgba(0,0,0,.55)");
+    grad.addColorStop(0.65, "rgba(0,0,0,.32)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  });
+  var blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
+  var blobGeo = new THREE.PlaneGeometry(1.05, 1.05);
+
+  function fabricMat(color, rough) {
+    var m = ownMat(color, rough == null ? 0.82 : rough);
+    m.bumpMap = fabricBump; m.bumpScale = 0.6;
+    m.envMapIntensity = 0.3;
+    return m;
   }
 
   function makePerson(opts) {
     opts = opts || {};
-    var skin = opts.skin || pick(SKINS);
-    var style = opts.style || pick(["suit", "casual", "thobe", "dress", "hijab", "casual", "suit"]);
-    var color = opts.color != null ? opts.color : pick(OUTFIT_COLORS);
+    /* ---- identity: origin archetype, gender, age ---- */
+    var archetype = pick(["egypt", "egypt", "gulf", "gulf", "gulf", "levant", "maghreb", "modern"]);
+    var gender = opts.gender || (Math.random() < 0.48 ? "f" : "m");
+    if (opts.style === "dress" || opts.style === "abaya" || opts.style === "hijab") gender = "f";
+    if (opts.style === "thobe" || opts.style === "galabeya" || opts.style === "suit") gender = "m";
+    var ageRoll = Math.random();
+    var age = ageRoll < 0.34 ? "young" : ageRoll < 0.68 ? "adult" : ageRoll < 0.88 ? "middle" : "older";
+    var style = opts.style;
+    if (!style) {
+      if (gender === "m") {
+        style = archetype === "gulf"
+          ? pick(["thobe", "thobe", "thobe", "suit", "casual", "galabeya"])
+          : archetype === "egypt"
+            ? pick(["galabeya", "galabeya", "casual", "casual", "suit", "suit", "thobe"])
+            : pick(["casual", "casual", "suit", "suit", "galabeya", "thobe"]);
+      } else {
+        style = archetype === "gulf"
+          ? pick(["abaya", "abaya", "hijab", "hijab", "dress"])
+          : archetype === "egypt"
+            ? pick(["hijab", "hijab", "hijab", "dress", "dress", "abaya", "casual"])
+            : pick(["hijab", "dress", "dress", "casual", "abaya"]);
+      }
+    }
+    var skinIdx = archetype === "gulf" ? Math.floor(rand(1, 8))
+      : archetype === "egypt" ? Math.floor(rand(2, 11))
+      : Math.floor(rand(0, 10));
+    var skin = opts.skin || SKINS[Math.min(SKINS.length - 1, skinIdx)];
+    var hairColor = opts.hair || (age === "older" ? pick([0xd8d8d8, 0xbdbdbd, 0x9a9a9a, 0xe8e2d4])
+      : age === "middle" && Math.random() < 0.4 ? pick([0x6e6258, 0x4a4038, 0x8a8078])
+      : gender === "f" && Math.random() < 0.22 ? pick([0x5d3a1a, 0x7a4a22, 0x2b1a10, 0x8a5a2b])
+      : pick(HAIR_COLORS));
+    var hasBeard = gender === "m" && age !== "young" &&
+      Math.random() < (archetype === "gulf" ? 0.62 : 0.38);
+    var hasMustache = gender === "m" && !hasBeard && age !== "young" && Math.random() < 0.3;
+    var glasses = Math.random() < (age === "older" ? 0.45 : age === "middle" ? 0.22 : 0.08);
+    var heightF = (gender === "f" ? rand(0.92, 1.0) : rand(0.96, 1.06)) * (age === "older" ? 0.97 : 1);
+    var buildF = rand(0.88, 1.16) * (age === "middle" || age === "older" ? rand(1, 1.12) : 1);
+    var shoulderW = (gender === "f" ? 0.9 : 1.02) * buildF;
+    var hipW = (gender === "f" ? 1.06 : 0.94) * buildF;
+
+    var PALETTES = {
+      thobe: [0xf7f3ea, 0xf7f3ea, 0xefe6d4, 0xe8e2d4, 0xd9dee6, 0xc9b896, 0x2a3550, 0x1d1d24],
+      galabeya: [0xf2ead8, 0xe3d5b8, 0xcbb896, 0x8a7a5c, 0x5c4a32, 0x334155, 0x2e4038, 0x6b7280],
+      abaya: [0x17121f, 0x17121f, 0x1d2438, 0x2b1220, 0x14261e, 0x33241a, 0x3a3f4a],
+      hijab: [0xb5179e, 0x0e7490, 0x7a0f2e, 0x14532d, 0xd97706, 0x5b21b6, 0x9f1239, 0x155e75, 0xe8b4b8],
+      dress: [0xc9184a, 0x7209b7, 0x0e5e63, 0xb5179e, 0x9f1239, 0x1c2a6e, 0xd97706, 0x14532d],
+      suit: [0x1c2a6e, 0x14141f, 0x23232f, 0x334155, 0x3f2d20, 0x4a0d2e, 0x1e3a34],
+      casual: OUTFIT_COLORS
+    };
+    var color = opts.color != null ? opts.color : pick(PALETTES[style] || OUTFIT_COLORS);
+    var legDefault = style === "casual" ? pick([0x2b3a55, 0x1f2937, 0x3b4a63, 0x111827, 0x6b5a44])
+      : style === "suit" ? color : 0x2a2a3a;
+
     var g = new THREE.Group();
+    g.scale.setScalar(heightF);
 
-    var torsoMat = ownMat(color, 0.72);
-    var robeMat = ownMat(color, 0.8);
-    var legMat = ownMat(opts.legColor != null ? opts.legColor : 0x22223a, 0.8);
-    var skinMat = ownMat(skin, 0.6);
-    var hairMat = ownMat(opts.hair || pick(HAIR_COLORS), 0.85);
+    var torsoMat = fabricMat(color, style === "dress" ? 0.55 : 0.8);
+    var robeMat = fabricMat(color, style === "dress" ? 0.55 : 0.82);
+    var legMat = fabricMat(opts.legColor != null ? opts.legColor : legDefault, 0.85);
+    var skinMat = ownMat(skin, 0.52); skinMat.envMapIntensity = 0.45;
+    var skinDark = ownMat(new THREE.Color(skin).multiplyScalar(0.88).getHex(), 0.55);
+    var hairMat = ownMat(hairColor, 0.62); hairMat.envMapIntensity = 0.55;
+    var shirtMat = fabricMat(pick([0xf5f0e6, 0xdbeafe, 0xfce7f3, 0xe0f2fe]), 0.8);
+    var accentMat = ownMat(pick([0xffd94d, 0xc0c0cc, 0xd4a017]), 0.3, 0.85);
 
-    /* standing legs (pivot at hip for walking) */
+    function P(geo, material, x, y, z, parent, sx, sy, sz, shadow) {
+      var m = new THREE.Mesh(geo, material);
+      m.position.set(x || 0, y || 0, z || 0);
+      if (sx != null) m.scale.set(sx, sy == null ? sx : sy, sz == null ? sx : sz);
+      m.castShadow = !!shadow; m.receiveShadow = false;
+      (parent || g).add(m);
+      return m;
+    }
+    function ball(material, x, y, z, parent, sx, sy, sz, shadow) {
+      return P(unitSphere, material, x, y, z, parent, sx, sy, sz, shadow);
+    }
+    function ballLow(material, x, y, z, parent, sx, sy, sz) {
+      return P(unitSphereLow, material, x, y, z, parent, sx, sy, sz, false);
+    }
+    function part(geo, material, x, y, z, parent, shadow) {
+      return P(geo, material, x, y, z, parent, null, null, null, shadow);
+    }
+
+    /* soft contact shadow grounds the character */
+    var shadowBlob = new THREE.Mesh(blobGeo, blobMat);
+    shadowBlob.rotation.x = -Math.PI / 2;
+    shadowBlob.position.y = 0.02;
+    shadowBlob.renderOrder = 1;
+    g.add(shadowBlob);
+
+    /* ---- legs: hip -> thigh -> knee -> shin -> shoe ---- */
     var legs = new THREE.Group(); g.add(legs);
+    var shoeGroups = { dress: [], sneaker: [], sandal: [] };
     function leg(side) {
       var pivot = new THREE.Group();
-      pivot.position.set(0.14 * side, 0.96, 0);
-      var limb = new THREE.Mesh(capsule(0.095, 0.62), legMat);
-      limb.position.y = -0.44; limb.castShadow = true;
-      pivot.add(limb);
-      var shoe = box(0.15, 0.09, 0.3, mat(0x191924, 0.5), 0, -0.9, 0.05, pivot);
-      shoe.castShadow = true;
+      pivot.position.set(0.115 * side * hipW, 0.96, 0);
+      var thigh = part(capsule(0.088 * buildF, 0.26), legMat, 0, -0.2, 0, pivot, true);
+      thigh.scale.z = 0.92;
+      var knee = new THREE.Group(); knee.position.y = -0.42; pivot.add(knee);
+      var shin = part(capsule(0.064 * buildF, 0.26), legMat, 0, -0.2, 0, knee, false);
+      shin.scale.z = 0.9;
+      /* dress shoe */
+      var dressShoe = new THREE.Group(); dressShoe.position.set(0, -0.41, 0); knee.add(dressShoe);
+      P(unitBox, ownMat(0x1a1410, 0.35), 0, -0.075, 0.045, dressShoe, 0.105, 0.07, 0.27);
+      ballLow(ownMat(0x1a1410, 0.35), 0, -0.08, 0.17, dressShoe, 0.052, 0.038, 0.07);
+      P(unitBox, mat(0x0d0a08, 0.6), 0, -0.115, -0.05, dressShoe, 0.09, 0.03, 0.09);
+      /* sneaker */
+      var sneaker = new THREE.Group(); sneaker.position.set(0, -0.41, 0); knee.add(sneaker);
+      P(unitBox, ownMat(0xf5f5f5, 0.6), 0, -0.1, 0.05, sneaker, 0.115, 0.045, 0.29);
+      P(unitBox, fabricMat(pick([0xfe2c55, 0x25f4ee, 0x334155, 0xffffff]), 0.8), 0, -0.055, 0.04, sneaker, 0.105, 0.06, 0.26);
+      ballLow(ownMat(0xf5f5f5, 0.6), 0, -0.06, 0.18, sneaker, 0.055, 0.04, 0.06);
+      /* sandal with skin foot (thobe / galabeya) */
+      var sandal = new THREE.Group(); sandal.position.set(0, -0.41, 0); knee.add(sandal);
+      P(unitBox, ownMat(0x6b4423, 0.7), 0, -0.115, 0.05, sandal, 0.11, 0.025, 0.28);
+      ballLow(skinMat, 0, -0.085, 0.06, sandal, 0.05, 0.035, 0.13);
+      P(unitBox, ownMat(0x4a2c14, 0.7), 0, -0.055, 0.1, sandal, 0.1, 0.02, 0.05);
+      shoeGroups.dress.push(dressShoe);
+      shoeGroups.sneaker.push(sneaker);
+      shoeGroups.sandal.push(sandal);
       legs.add(pivot);
-      return pivot;
+      return { pivot: pivot, knee: knee };
     }
-    var legL = leg(-1), legR = leg(1);
-
-    /* seated legs */
+    var legObjL = leg(-1), legObjR = leg(1);
+    var legL = legObjL.pivot, legR = legObjR.pivot;
     var seatedLegs = new THREE.Group(); seatedLegs.visible = false; g.add(seatedLegs);
+
+    /* ---- robe (thobe / galabeya / abaya / dress) with hem + trim ---- */
+    var robe = cyl(0.235 * hipW, 0.36 * hipW, 0.92, robeMat, 0, 0.58, 0, g, 20);
+    robe.scale.z = 0.82;
+    robe.castShadow = true;
+    var robeTrim = new THREE.Mesh(new THREE.TorusGeometry(0.345 * hipW, 0.016, 8, 28), accentMat);
+    robeTrim.rotation.x = Math.PI / 2;
+    robeTrim.position.y = 0.14; robeTrim.scale.set(1, 0.82, 1);
+    g.add(robeTrim);
+    /* bisht-style open overlay panels for some Gulf thobes */
+    var bisht = new THREE.Group(); bisht.visible = false; g.add(bisht);
+    var bishtMat = fabricMat(pick([0x1d1d24, 0x2a1a10, 0x14261e, 0x2a0f1e]), 0.6);
     [-1, 1].forEach(function (side) {
-      var thigh = new THREE.Mesh(capsule(0.1, 0.34), legMat);
-      thigh.rotation.x = Math.PI / 2 - 0.12;
-      thigh.position.set(0.15 * side, 0.55, 0.24);
-      thigh.castShadow = true;
-      seatedLegs.add(thigh);
-      var shin = new THREE.Mesh(capsule(0.085, 0.34), legMat);
-      shin.position.set(0.15 * side, 0.27, 0.46);
-      shin.castShadow = true;
-      seatedLegs.add(shin);
-      box(0.15, 0.09, 0.3, mat(0x191924, 0.5), 0.15 * side, 0.045, 0.52, seatedLegs);
+      var panel = P(unitBox, bishtMat, 0.21 * side, 0.95, 0.1, bisht, 0.2, 1.15, 0.3, true);
+      panel.rotation.z = 0.06 * side;
+      P(unitBox, accentMat, 0.125 * side, 0.95, 0.22, bisht, 0.025, 1.1, 0.02);
     });
+    var bishtBack = P(unitBox, bishtMat, 0, 0.98, -0.2, bisht, 0.58, 1.2, 0.08, true);
+    bishtBack.rotation.x = 0.04;
 
-    /* robe (thobe / dress / abaya) */
-    var robe = cyl(0.27, 0.42, 1.08, robeMat, 0, 0.56, 0, g, 18);
-    robe.visible = false;
-
-    /* upper body */
+    /* ---- upper body ---- */
     var upper = new THREE.Group(); g.add(upper);
-    var torso = new THREE.Mesh(capsule(0.27, 0.42), torsoMat);
-    torso.position.y = 1.24; torso.scale.set(1, 1, 0.78);
-    torso.castShadow = true;
-    upper.add(torso);
-    /* collar / shirt V */
-    var collar = cyl(0.13, 0.17, 0.14, ownMat(0xf5f0e6, 0.7), 0, 1.56, 0.02, upper, 14);
-    collar.scale.z = 0.8;
+    var hips = ball(legMat, 0, 0.99, 0, upper, 0.21 * hipW, 0.14, 0.16, true);
+    var waist = part(capsule(0.185 * buildF, 0.16), torsoMat, 0, 1.13, 0, upper, true);
+    waist.scale.set(hipW, 1, 0.78);
+    var chest = part(capsule(0.225 * buildF, 0.26), torsoMat, 0, 1.32, 0, upper, true);
+    chest.scale.set(shoulderW, 1, 0.74);
+    /* belt / sash */
+    var belt = new THREE.Mesh(new THREE.TorusGeometry(0.2 * hipW, 0.028, 8, 24),
+      ownMat(0x2a1a10, 0.45));
+    belt.rotation.x = Math.PI / 2; belt.position.y = 1.04; belt.scale.set(1, 0.8, 1);
+    upper.add(belt);
+    var buckle = P(unitBox, accentMat, 0, 1.04, 0.165, upper, 0.07, 0.05, 0.02);
 
+    /* suit details: shirt V, lapels, tie, buttons, pocket square */
+    var suitDetails = new THREE.Group(); upper.add(suitDetails);
+    var shirtV = P(unitBox, shirtMat, 0, 1.42, 0.155, suitDetails, 0.15, 0.3, 0.05);
+    shirtV.rotation.x = -0.08;
+    [-1, 1].forEach(function (side) {
+      var lapel = P(unitBox, torsoMat, 0.1 * side, 1.43, 0.165, suitDetails, 0.09, 0.32, 0.03);
+      lapel.rotation.z = 0.28 * side; lapel.rotation.x = -0.08;
+    });
+    var tieMat = fabricMat(pick([0xfe2c55, 0x1c2a6e, 0x7a0f2e, 0x0e5e63, 0xd4a017]), 0.6);
+    P(unitBox, tieMat, 0, 1.5, 0.185, suitDetails, 0.05, 0.07, 0.03);
+    var tie = P(unitBox, tieMat, 0, 1.3, 0.185, suitDetails, 0.055, 0.34, 0.02);
+    tie.rotation.x = -0.05;
+    ballLow(ownMat(0xffffff, 0.7), 0.16, 1.44, 0.16, suitDetails, 0.035, 0.045, 0.02);
+    /* casual stripe + pocket */
+    var casualDetails = new THREE.Group(); upper.add(casualDetails);
+    var stripe = new THREE.Mesh(new THREE.TorusGeometry(0.225 * buildF, 0.03, 8, 24),
+      fabricMat(pick([0xffffff, 0xffd94d, 0x25f4ee, 0xfe2c55]), 0.8));
+    stripe.rotation.x = Math.PI / 2; stripe.position.y = 1.3;
+    stripe.scale.set(shoulderW, 0.74, 1);
+    casualDetails.add(stripe);
+    /* thobe / galabeya placket + buttons + chest pocket */
+    var robeDetails = new THREE.Group(); upper.add(robeDetails);
+    P(unitBox, robeMat, 0, 1.36, 0.175, robeDetails, 0.07, 0.42, 0.025);
+    for (var bi = 0; bi < 4; bi++)
+      ballLow(accentMat, 0, 1.5 - bi * 0.1, 0.195, robeDetails, 0.014, 0.014, 0.01);
+    P(unitBox, robeMat, 0.13, 1.36, 0.16, robeDetails, 0.09, 0.1, 0.02);
+    /* collar */
+    var collar = cyl(0.085, 0.11, 0.09, shirtMat, 0, 1.56, 0.01, upper, 14);
+    collar.scale.z = 0.85;
+
+    /* ---- arms: shoulder -> upper arm -> elbow -> forearm -> hand ---- */
     function arm(side) {
       var pivot = new THREE.Group();
-      pivot.position.set(0.35 * side, 1.46, 0);
-      pivot.rotation.z = 0.16 * side;
-      var limb = new THREE.Mesh(capsule(0.085, 0.4), torsoMat);
-      limb.position.y = -0.27; limb.castShadow = true;
-      pivot.add(limb);
-      var hand = sph(0.085, skinMat, 0, -0.56, 0, pivot);
-      hand.castShadow = false;
+      pivot.position.set(0.27 * side * shoulderW, 1.47, 0);
+      pivot.rotation.z = 0.13 * side;
+      ball(torsoMat, 0, 0.01, 0, pivot, 0.095 * buildF, 0.1, 0.095, true); /* shoulder */
+      var upperArm = part(capsule(0.07 * buildF, 0.2), torsoMat, 0, -0.16, 0, pivot, true);
+      var elbow = new THREE.Group(); elbow.position.y = -0.34; pivot.add(elbow);
+      var forearm = part(capsule(0.055 * buildF, 0.19), torsoMat, 0, -0.15, 0, elbow, false);
+      var cuff = cyl(0.062, 0.066, 0.07, shirtMat, 0, -0.27, 0, elbow, 12);
+      var hand = new THREE.Group(); hand.position.y = -0.34; elbow.add(hand);
+      ballLow(skinMat, 0, -0.045, 0.005, hand, 0.042, 0.06, 0.028); /* palm */
+      var fingers = part(capsule(0.032, 0.045), skinMat, 0, -0.115, 0.008, hand, false);
+      fingers.scale.z = 0.55;
+      ballLow(skinMat, -0.04 * side, -0.05, 0.03, hand, 0.016, 0.035, 0.016); /* thumb */
       upper.add(pivot);
-      return pivot;
+      return { pivot: pivot, elbow: elbow, hand: hand, forearm: forearm, cuff: cuff };
     }
-    var armL = arm(-1), armR = arm(1);
+    var armObjL = arm(-1), armObjR = arm(1);
+    var armL = armObjL.pivot, armR = armObjR.pivot;
+    /* wristwatch on the left wrist */
+    var watch = new THREE.Group(); watch.position.y = -0.29; armObjL.elbow.add(watch);
+    var watchBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.014, 8, 18),
+      ownMat(0x2a1a10, 0.5));
+    watchBand.rotation.x = Math.PI / 2; watch.add(watchBand);
+    cyl(0.032, 0.032, 0.018, accentMat, 0, 0, 0.055, watch, 14).rotation.x = Math.PI / 2;
 
-    /* head */
-    var headG = new THREE.Group(); headG.position.y = 1.78; upper.add(headG);
-    var head = sph(0.235, skinMat, 0, 0, 0, headG);
-    head.scale.set(0.94, 1.05, 0.98);
+    /* ---- neck + head with a real face ---- */
+    var neck = cyl(0.055, 0.065, 0.14, skinMat, 0, 1.58, 0, upper, 12);
+    var headG = new THREE.Group(); headG.position.y = 1.74; upper.add(headG);
+    var headW = rand(0.9, 1.02), jawW = rand(0.78, 0.95);
+    var skull = ball(skinMat, 0, 0.02, 0, headG, 0.155 * headW, 0.175, 0.16, true);
+    ball(skinMat, 0, -0.09, 0.035, headG, 0.115 * jawW, 0.1, 0.115, false); /* jaw/chin */
+    ballLow(skinDark, -0.085 * headW, -0.035, 0.115, headG, 0.045, 0.04, 0.04); /* cheeks */
+    ballLow(skinDark, 0.085 * headW, -0.035, 0.115, headG, 0.045, 0.04, 0.04);
+    ballLow(skinMat, -0.15 * headW, 0, 0, headG, 0.028, 0.045, 0.035); /* ears */
+    ballLow(skinMat, 0.15 * headW, 0, 0, headG, 0.028, 0.045, 0.035);
+    /* nose: bridge + tip */
+    var noseBridge = part(capsule(0.016, 0.045), skinMat, 0, 0.005, 0.155, headG, false);
+    noseBridge.rotation.x = 0.25;
+    ballLow(skinDark, 0, -0.045, 0.168, headG, 0.026, 0.02, 0.024);
+    /* eyes: white + iris + highlight, grouped for blinking */
+    var eyeMatW = ownMat(0xffffff, 0.25);
+    var irisMat = ownMat(pick([0x2b1a10, 0x3d2412, 0x14100c, 0x4a2c14]), 0.2);
+    function eye(side) {
+      var eg = new THREE.Group();
+      eg.position.set(0.056 * side * headW, 0.035, 0.142);
+      ballLow(eyeMatW, 0, 0, 0, eg, 0.026, 0.02, 0.014);
+      ballLow(irisMat, 0, 0.001, 0.011, eg, 0.0125, 0.0125, 0.007);
+      ballLow(ownMat(0xffffff, 0.1), 0.005, 0.006, 0.017, eg, 0.004, 0.004, 0.003);
+      headG.add(eg);
+      /* brow */
+      var brow = P(unitBox, hairMat, 0.058 * side * headW, 0.082, 0.148, headG,
+        0.052, gender === "f" ? 0.009 : 0.014, 0.012);
+      brow.rotation.z = -0.12 * side;
+      return eg;
+    }
+    var eyeL = eye(-1), eyeR = eye(1);
+    /* mouth (scales when talking / smiling) */
+    var lipColor = gender === "f" ? pick([0xb44a5a, 0xc25a6a, 0x9f3a4a]) : 0x9a5a4a;
+    var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.009, 8, 18, Math.PI),
+      ownMat(lipColor, 0.45));
+    mouth.position.set(0, -0.095, 0.158);
+    mouth.rotation.z = Math.PI; mouth.rotation.x = -0.15;
+    headG.add(mouth);
+    /* beard / mustache */
+    var beardG = new THREE.Group(); headG.add(beardG);
+    var beard = ball(hairMat, 0, -0.115, 0.045, beardG, 0.125 * jawW, 0.115, 0.115, false);
+    beard.scale.y = age === "older" ? 0.15 : 0.115;
+    ballLow(hairMat, 0, -0.068, 0.14, beardG, 0.045, 0.016, 0.02); /* mustache */
+    beardG.visible = hasBeard;
+    var mustache = ballLow(hairMat, 0, -0.068, 0.142, headG, 0.042, 0.014, 0.018);
+    mustache.visible = hasMustache;
+    /* glasses */
+    var glassesG = new THREE.Group(); glassesG.visible = glasses; headG.add(glassesG);
+    var frameMat = ownMat(pick([0x14100c, 0xd4a017, 0x334155]), 0.3, 0.6);
     [-1, 1].forEach(function (side) {
-      var eye = sph(0.026, mat(0x14100c, 0.4), 0.082 * side, 0.03, 0.215, headG);
-      eye.castShadow = false;
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.005, 8, 22), frameMat);
+      rim.position.set(0.056 * side * headW, 0.035, 0.158);
+      glassesG.add(rim);
+      var temple = P(unitBox, frameMat, 0.13 * side * headW, 0.055, 0.06, glassesG, 0.008, 0.008, 0.18);
+      temple.rotation.y = 0.15 * side;
     });
-    var nose = sph(0.035, skinMat, 0, -0.03, 0.235, headG);
-    nose.castShadow = false;
-    /* hair cap */
-    var hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.252, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-    hair.position.set(0, 0.035, -0.028);
-    hair.rotation.x = -0.32;
-    hair.castShadow = true;
-    headG.add(hair);
-    /* long hair back */
-    var hairBack = box(0.34, 0.62, 0.13, hairMat, 0, -0.3, -0.2, headG);
-    hairBack.visible = false;
-    /* hijab */
+    P(unitBox, frameMat, 0, 0.045, 0.158, glassesG, 0.04, 0.007, 0.007);
+    /* earrings / necklace for women */
+    var jewelryG = new THREE.Group(); jewelryG.visible = gender === "f"; headG.add(jewelryG);
+    ballLow(accentMat, -0.152 * headW, -0.055, 0, jewelryG, 0.012, 0.02, 0.012);
+    ballLow(accentMat, 0.152 * headW, -0.055, 0, jewelryG, 0.012, 0.02, 0.012);
+
+    /* ---- hair: short / fade / curly / long / bun / bald ---- */
+    var hair = new THREE.Group(); headG.add(hair);
+    var hairStyle = gender === "f"
+      ? pick(["long", "long", "long", "bun", "curly"])
+      : age === "older" && Math.random() < 0.35 ? "bald"
+      : pick(["short", "short", "fade", "curly", "short"]);
+    function hairCap(r, y, z, tilt, squash) {
+      var cap = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 20, 13, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      cap.position.set(0, y, z); cap.rotation.x = tilt;
+      cap.scale.set(headW, squash || 1, 1);
+      cap.castShadow = true;
+      hair.add(cap);
+      return cap;
+    }
+    var hairBack = new THREE.Group(); hair.add(hairBack);
+    if (hairStyle === "short") {
+      hairCap(0.168, 0.045, -0.018, -0.3);
+      ballLow(hairMat, 0, 0.135, 0.09, hair, 0.11 * headW, 0.05, 0.07); /* fringe */
+    } else if (hairStyle === "fade") {
+      hairCap(0.163, 0.075, -0.01, -0.18, 0.92);
+    } else if (hairStyle === "curly") {
+      hairCap(0.17, 0.05, -0.02, -0.3);
+      for (var ci2 = 0; ci2 < 9; ci2++) {
+        var ca = (ci2 / 9) * Math.PI * 2;
+        ballLow(hairMat, Math.cos(ca) * 0.1 * headW, 0.14 + Math.sin(ci2 * 2.3) * 0.025,
+          Math.sin(ca) * 0.1 - 0.01, hair, 0.05, 0.045, 0.05);
+      }
+    } else if (hairStyle === "long") {
+      hairCap(0.172, 0.04, -0.025, -0.34);
+      var backPanel = P(unitBox, hairMat, 0, -0.34, -0.145, hairBack, 0.27 * headW, 0.72, 0.09, true);
+      backPanel.rotation.x = 0.06;
+      [-1, 1].forEach(function (side) {
+        var strand = part(capsule(0.04, 0.34), hairMat, 0.145 * side * headW, -0.24, -0.03, hairBack, false);
+        strand.rotation.z = 0.05 * side;
+      });
+      ballLow(hairMat, 0, -0.68, -0.16, hairBack, 0.13 * headW, 0.07, 0.05);
+    } else if (hairStyle === "bun") {
+      hairCap(0.168, 0.045, -0.02, -0.32);
+      ball(hairMat, 0, 0.17, -0.13, hair, 0.075, 0.07, 0.07, false);
+    } else { /* bald: side fringe only */
+      [-1, 1].forEach(function (side) {
+        ballLow(hairMat, 0.145 * side * headW, 0.03, -0.03, hair, 0.035, 0.07, 0.09);
+      });
+    }
+    hairBack.visible = hairStyle === "long";
+
+    /* ---- hijab: wrap + face opening + drape ---- */
     var hijabG = new THREE.Group(); hijabG.visible = false; headG.add(hijabG);
-    var hijabMat = ownMat(color, 0.85);
-    var hijabBall = sph(0.29, hijabMat, 0, 0.03, -0.045, hijabG);
-    hijabBall.scale.set(0.98, 1.08, 1);
-    var face = sph(0.205, skinMat, 0, -0.01, 0.085, hijabG);
-    face.scale.set(0.9, 1.05, 0.9);
-    [-1, 1].forEach(function (side) {
-      var eye2 = sph(0.025, mat(0x14100c, 0.4), 0.075 * side, 0.035, 0.265, hijabG);
-      eye2.castShadow = false;
-    });
-    var drape = cyl(0.24, 0.4, 0.62, hijabMat, 0, -0.42, -0.02, hijabG, 18);
-    drape.scale.z = 0.85;
-    /* ghutra + agal */
+    var hijabMat = fabricMat(color, 0.85);
+    var hijabBall = ball(hijabMat, 0, 0.035, -0.04, hijabG, 0.185 * headW, 0.205, 0.19, true);
+    var hijabFold = new THREE.Mesh(new THREE.TorusGeometry(0.145 * headW, 0.028, 10, 26), hijabMat);
+    hijabFold.position.set(0, 0.01, 0.055); hijabFold.rotation.x = 0.35;
+    hijabFold.scale.set(1, 1.18, 1);
+    hijabG.add(hijabFold);
+    var drape = cyl(0.17, 0.3 * shoulderW, 0.55, hijabMat, 0, -0.38, -0.03, hijabG, 18);
+    drape.scale.z = 0.85; drape.castShadow = true;
+    var undercap = ballLow(fabricMat(0xf5f0e6, 0.85), 0, 0.135, 0.07, hijabG, 0.125 * headW, 0.05, 0.08);
+
+    /* ---- ghutra (white or red-check) + agal ---- */
     var ghutraG = new THREE.Group(); ghutraG.visible = false; headG.add(ghutraG);
-    var ghutraMat = ownMat(0xffffff, 0.85);
+    var ghutraMat = Math.random() < 0.55
+      ? new THREE.MeshStandardMaterial({ map: ghutraCheckTex, roughness: 0.85, bumpMap: fabricBump, bumpScale: 0.4 })
+      : fabricMat(0xffffff, 0.85);
     var gCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.27, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), ghutraMat);
-    gCap.position.y = 0.05; gCap.castShadow = true;
+      new THREE.SphereGeometry(0.185, 20, 13, 0, Math.PI * 2, 0, Math.PI * 0.62), ghutraMat);
+    gCap.position.y = 0.045; gCap.scale.set(headW, 1, 1); gCap.castShadow = true;
     ghutraG.add(gCap);
-    box(0.46, 0.55, 0.1, ghutraMat, 0, -0.22, -0.22, ghutraG);
-    box(0.1, 0.5, 0.34, ghutraMat, -0.25, -0.2, -0.02, ghutraG);
-    box(0.1, 0.5, 0.34, ghutraMat, 0.25, -0.2, -0.02, ghutraG);
-    var agal = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.032, 10, 26), mat(0x14100c, 0.7));
-    agal.rotation.x = Math.PI / 2 - 0.18;
-    agal.position.y = 0.17;
-    ghutraG.add(agal);
+    var gBack = P(unitBox, ghutraMat, 0, -0.24, -0.165, ghutraG, 0.34 * headW, 0.58, 0.07, true);
+    gBack.rotation.x = 0.05;
+    [-1, 1].forEach(function (side) {
+      var gSide = P(unitBox, ghutraMat, 0.175 * side * headW, -0.2, -0.03, ghutraG, 0.07, 0.5, 0.26, true);
+      gSide.rotation.z = 0.04 * side;
+    });
+    [0.155, 0.185].forEach(function (ay) {
+      var agal = new THREE.Mesh(new THREE.TorusGeometry(0.145 * headW, 0.02, 8, 26),
+        ownMat(0x14100c, 0.65));
+      agal.rotation.x = Math.PI / 2 - 0.14;
+      agal.position.y = ay; agal.scale.set(1, 1.08, 1);
+      ghutraG.add(agal);
+    });
+    /* taqiyah (Egyptian crochet cap) */
+    var taqiyahG = new THREE.Group(); taqiyahG.visible = false; headG.add(taqiyahG);
+    var taq = cyl(0.145 * headW, 0.155 * headW, 0.11, fabricMat(0xf5f0e6, 0.9), 0, 0.15, -0.01, taqiyahG, 18);
+    taq.castShadow = true;
+    var taqBand = new THREE.Mesh(new THREE.TorusGeometry(0.152 * headW, 0.014, 8, 24),
+      fabricMat(pick([0xd4a017, 0x8a5a2b, 0x334155]), 0.8));
+    taqBand.rotation.x = Math.PI / 2; taqBand.position.y = 0.105;
+    taqiyahG.add(taqBand);
     /* cap */
     var capG = new THREE.Group(); capG.visible = false; headG.add(capG);
-    var capMat = ownMat(0xfe2c55, 0.7);
+    var capMat = fabricMat(0xfe2c55, 0.75);
     var capTop = new THREE.Mesh(
-      new THREE.SphereGeometry(0.255, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), capMat);
-    capTop.position.y = 0.045; capTop.castShadow = true;
+      new THREE.SphereGeometry(0.172, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
+    capTop.position.y = 0.04; capTop.scale.set(headW, 1, 1); capTop.castShadow = true;
     capG.add(capTop);
-    var brim = cyl(0.19, 0.19, 0.03, capMat, 0, 0.06, 0.3, capG, 18);
-    brim.scale.set(1, 1, 0.85);
+    var brim = cyl(0.13, 0.13, 0.022, capMat, 0, 0.055, 0.2, capG, 18);
+    brim.scale.set(1, 1, 0.9);
 
     var person = {
       group: g, upper: upper, headG: headG, armL: armL, armR: armR,
-      legL: legL, legR: legR, legs: legs, seatedLegs: seatedLegs, robe: robe,
+      elbowL: armObjL.elbow, elbowR: armObjR.elbow,
+      handL: armObjL.hand, handR: armObjR.hand,
+      legL: legL, legR: legR, kneeL: legObjL.knee, kneeR: legObjR.knee,
+      legs: legs, seatedLegs: seatedLegs, robe: robe, robeTrim: robeTrim,
       torsoMat: torsoMat, robeMat: robeMat, legMat: legMat, hijabMat: hijabMat,
       hair: hair, hairBack: hairBack, hijabG: hijabG, ghutraG: ghutraG, capG: capG,
-      capMat: capMat, collar: collar,
-      pose: "stand", mode: opts.mode || "idle", /* idle | dance | sit | walk | wave */
-      phase: rand(0, Math.PI * 2), baseY: 0, excite: 0, nameSprite: null, sparkUntil: 0, sparkGun: null, waveUntil: 0, clapUntil: 0, orderUntil: 0, jumpUntil: 0
+      taqiyahG: taqiyahG, capMat: capMat, collar: collar,
+      chest: chest, chestBaseX: shoulderW, hips: hips, shadowBlob: shadowBlob, mouth: mouth, eyeL: eyeL, eyeR: eyeR,
+      identity: { gender: gender, age: age, archetype: archetype, hairStyle: hairStyle,
+        bisht: archetype === "gulf" && age !== "young" && Math.random() < 0.5 },
+      pose: "stand", poseBlend: 0, poseTarget: 0,
+      mode: opts.mode || "idle", /* idle | dance | sit | walk | wave | dj */
+      phase: rand(0, Math.PI * 2), baseY: 0, groundY: null, excite: 0,
+      nameSprite: null, sparkUntil: 0, sparkGun: null,
+      waveUntil: 0, clapUntil: 0, orderUntil: 0, jumpUntil: 0,
+      talkUntil: 0, drinkUntil: 0, celebrateUntil: 0, danceUntil: 0,
+      danceStyle: Math.floor(rand(0, 4)), danceStyleUntil: 0,
+      gait: rand(0, Math.PI * 2), walkSpeed: 0,
+      nextBlink: rand(1, 4), blinkUntil: 0, gazeYaw: 0, gazeUntil: 0,
+      idleGestureAt: rand(4, 14), holdTray: false,
+      stoop: age === "older" ? 0.07 : age === "middle" ? 0.03 : 0.01
     };
 
     person.setStyle = function (st, col) {
@@ -1476,29 +2035,47 @@ function initCafe() {
         robeMat.color.setHex(col);
         hijabMat.color.setHex(col);
       }
-      robe.visible = (st === "thobe" || st === "dress" || st === "abaya");
-      robe.scale.set(st === "dress" ? 1.25 : 1, 1, st === "dress" ? 1.25 : 1);
-      legs.visible = !robe.visible && person.pose === "stand";
-      seatedLegs.visible = !robe.visible && person.pose === "sit";
-      hair.visible = (st === "suit" || st === "casual");
-      hairBack.visible = (st === "dress");
+      var robeFull = (st === "thobe" || st === "galabeya" || st === "dress" || st === "abaya");
+      robe.visible = robeFull;
+      robeTrim.visible = (st === "abaya" || st === "dress");
+      robe.scale.set(st === "dress" ? 1.22 : st === "abaya" ? 1.12 : 1, 1,
+        (st === "dress" ? 1.22 : st === "abaya" ? 1.12 : 1) * 0.82);
+      bisht.visible = (st === "thobe" && person.identity.bisht);
+      legs.visible = true; /* robe hem ends above the shoes */
+      hips.material = robeFull ? robeMat : legMat;
+      belt.visible = buckle.visible = (st === "suit" || st === "casual");
+      suitDetails.visible = (st === "suit");
+      casualDetails.visible = (st === "casual");
+      robeDetails.visible = (st === "thobe" || st === "galabeya");
+      collar.visible = (st === "suit" || st === "thobe" || st === "galabeya");
+      collar.material = st === "suit" ? shirtMat : robeMat;
+      /* sleeves: short for casual/dress, long otherwise */
+      var shortSleeve = (st === "casual" || st === "dress");
+      armObjL.forearm.material = shortSleeve ? skinMat : torsoMat;
+      armObjR.forearm.material = shortSleeve ? skinMat : torsoMat;
+      armObjL.cuff.visible = armObjR.cuff.visible = (st === "suit");
+      watch.visible = (st !== "abaya" && st !== "dress");
+      /* headwear + hair */
+      var femaleStyle = (st === "dress" || st === "abaya" || st === "hijab");
+      hair.visible = (st === "suit" || st === "casual" || st === "dress");
+      hairBack.visible = hair.visible && (person.identity.hairStyle === "long" || st === "dress");
       hijabG.visible = (st === "hijab" || st === "abaya");
       ghutraG.visible = (st === "thobe");
+      taqiyahG.visible = (st === "galabeya");
       capG.visible = false;
-      collar.visible = (st === "suit");
+      beardG.visible = hasBeard && !femaleStyle;
+      mustache.visible = hasMustache && !femaleStyle;
+      jewelryG.visible = femaleStyle || person.identity.gender === "f";
+      /* shoes */
+      var shoeKind = (st === "thobe" || st === "galabeya") ? "sandal"
+        : st === "casual" ? "sneaker" : "dress";
+      Object.keys(shoeGroups).forEach(function (k) {
+        shoeGroups[k].forEach(function (s) { s.visible = (k === shoeKind); });
+      });
     };
     person.setPose = function (pose) {
       person.pose = pose;
-      var sitting = pose === "sit";
-      upper.position.y = sitting ? -0.44 : 0;
-      legs.visible = !sitting && !robe.visible;
-      seatedLegs.visible = sitting && !robe.visible;
-      if (robe.visible) {
-        robe.scale.y = sitting ? 0.58 : 1;
-        robe.position.y = sitting ? 0.34 : 0.56;
-      }
-      armL.rotation.x = sitting ? -0.55 : 0;
-      armR.rotation.x = sitting ? -0.55 : 0;
+      person.poseTarget = pose === "sit" ? 1 : 0; /* blended in updatePeople */
     };
     person.setStyle(style, color);
     people.push(person);
@@ -1554,10 +2131,11 @@ function initCafe() {
     var p = makePerson({ style: "suit", color: 0xf5f0e6, legColor: 0x191924, mode: "idle" });
     p.group.position.set(pos[0], 0, pos[1]);
     p.group.rotation.y = pos[0] < 0 ? 1.2 : -1.2;
-    p.armR.rotation.x = -1.5; p.armR.rotation.z = -0.5;
-    var tray = cyl(0.3, 0.3, 0.03, mat(0xc0c0cc, 0.3, 0.9), 0, -0.58, 0.06, p.armR, 18);
-    tray.rotation.x = 1.5;
-    cyl(0.07, 0.055, 0.11, mat(0xffffff, 0.35), 0.1, -0.66, 0.06, p.armR, 10);
+    p.holdTray = true;
+    p.armR.rotation.x = -1.35; p.armR.rotation.z = 0.42; p.elbowR.rotation.x = -0.25;
+    var tray = cyl(0.3, 0.3, 0.025, mat(0xc0c0cc, 0.25, 0.9), 0, -0.1, 0.02, p.handR, 20);
+    cyl(0.07, 0.055, 0.11, mat(0xffffff, 0.3), 0.12, -0.03, 0.05, p.handR, 12);
+    cyl(0.055, 0.045, 0.09, mat(0xfe2c55, 0.35), -0.13, -0.04, -0.04, p.handR, 12);
     scene.add(p.group);
     ambientCount++;
   });
@@ -1576,11 +2154,11 @@ function initCafe() {
   dj.capMat.color.setHex(0x111111);
   dj.capG.rotation.y = Math.PI;
   /* headphones */
-  var band = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 10, 24, Math.PI), mat(0x111111, 0.5));
-  band.position.y = 0.02;
+  var band = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.028, 10, 24, Math.PI), mat(0x111111, 0.5));
+  band.position.y = 0.03;
   dj.headG.add(band);
   [-1, 1].forEach(function (side) {
-    var cup = cyl(0.11, 0.11, 0.07, emissiveMat(0x25f4ee, 0.9), 0.26 * side, -0.02, 0, dj.headG, 16);
+    var cup = cyl(0.085, 0.085, 0.06, emissiveMat(0x25f4ee, 0.9), 0.185 * side, -0.01, 0, dj.headG, 16);
     cup.rotation.z = Math.PI / 2;
   });
   scene.add(dj.group);
@@ -1596,7 +2174,7 @@ function initCafe() {
   youRing.position.y = 0.05;
   you.group.add(youRing);
   var youLabel = nameSprite("صاحب الكافيه", false);
-  youLabel.position.y = 2.5;
+  youLabel.position.y = 2.34;
   you.group.add(youLabel);
   scene.add(you.group);
   ambientCount++;
@@ -2165,7 +2743,7 @@ function initCafe() {
     var gold = entry.seatType === "vip";
     if (entry.person.nameSprite) entry.person.group.remove(entry.person.nameSprite);
     var sprite = nameSprite(entry.name, gold);
-    sprite.position.y = 2.45;
+    sprite.position.y = 2.32;
     entry.person.group.add(sprite);
     entry.person.nameSprite = sprite;
   }
@@ -2174,30 +2752,40 @@ function initCafe() {
     person.setPose("stand");
     person.mode = "walk";
     entry.walking = true;
-    var wp = 0;
+    var wp = 0, speed = 0;
     animate(function (dt) {
       var pos = person.group.position;
       var goal = waypoints[wp];
       var dx = goal.x - pos.x, dz = goal.z - pos.z;
       var dist = Math.hypot(dx, dz);
+      /* remaining route length, for easing out at the destination */
+      var remaining = dist;
+      for (var ri = wp + 1; ri < waypoints.length; ri++)
+        remaining += Math.hypot(waypoints[ri].x - waypoints[ri - 1].x, waypoints[ri].z - waypoints[ri - 1].z);
       if (dist < 0.09) {
         wp++;
         if (wp >= waypoints.length) {
           entry.walking = false;
+          person.walkSpeed = 0;
+          person.groundY = pos.y;
           if (onArrive) onArrive();
           return true;
         }
         return false;
       }
-      var step = 3.6 * dt;
+      var targetSpeed = Math.min(2.35, 0.55 + remaining * 0.85);
+      speed += (targetSpeed - speed) * Math.min(1, dt * 3.2); /* accelerate / decelerate */
+      person.walkSpeed = speed;
+      var step = speed * dt;
       pos.x += (dx / dist) * Math.min(step, dist);
       pos.z += (dz / dist) * Math.min(step, dist);
-      pos.y += ((goal.y || 0) - pos.y) * Math.min(1, dt * 3);
+      pos.y += ((goal.y || 0) - pos.y) * Math.min(1, dt * 2.6);
+      person.groundY = pos.y;
       var targetRot = Math.atan2(dx, dz);
       var diff = targetRot - person.group.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      person.group.rotation.y += diff * Math.min(1, dt * 7);
+      person.group.rotation.y += diff * Math.min(1, dt * 6);
       return false;
     });
   }
@@ -2223,6 +2811,7 @@ function initCafe() {
     var person = entry.person, seat = entry.seat;
     if (seat) {
       person.group.position.set(seat.x, seat.y, seat.z);
+      person.groundY = seat.y;
       person.group.rotation.y = entry.seatType === "vip" ? 0 : (seat.ry || 0);
       person.setPose("sit");
       person.mode = "sit";
@@ -2338,6 +2927,7 @@ function initCafe() {
     var spot = { x: rand(-1.6, 1.6), y: 0, z: -3.2 };
     walkPerson(entry, routeTo(entry, spot, false), function () {
       entry.person.mode = "dance";
+      entry.person.groundY = entry.person.group.position.y;
       entry.person.group.rotation.y = 0;
       entry.person.excite = 6;
       spotEntry = entry;
@@ -2377,11 +2967,55 @@ function initCafe() {
     { id: "castle", name: "القلعة — الكافيه كله", cost: 5000, big: true }
   ];
 
+  /* gift menu icons shown on the viewer screen (icon + short effect) */
+  var GIFT_MENU_ICONS = {
+    drink: ICONS.rose,
+    outfit: '<svg viewBox="0 0 48 48" fill="none"><path d="M4 20h40l-3 12a6 6 0 0 1-6 4h-6a6 6 0 0 1-5-3l-1-2a3 3 0 0 0-5 0l-1 2a6 6 0 0 1-5 3h-6a6 6 0 0 1-6-4L4 20Z" fill="#14141f" stroke="#ffd94d" stroke-width="2.4"/><path d="M9 24l6 8M27 24l6 8" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    table: '<svg viewBox="0 0 48 48" fill="none"><rect x="15" y="18" width="18" height="22" rx="4" fill="#b5179e"/><rect x="20" y="11" width="8" height="7" fill="#ffd94d"/><path d="M24 11V6M24 6h7" stroke="#ffd94d" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="8" r="2" fill="#25f4ee"/><circle cx="39" cy="13" r="1.6" fill="#25f4ee"/><path d="M19 28c2-3 8-3 10 0-2 3-8 3-10 0Z" fill="#ffe3ea"/></svg>',
+    spotlight: ICONS.heart,
+    spark: '<svg viewBox="0 0 48 48" fill="none"><path d="M6 30l18-4 4-8 6 2-3 7 9-2 2 7-16 4-2 8-7 1 1-8-10 2-2-9Z" fill="#1b1b24" stroke="#ffd94d" stroke-width="2.2"/><path d="M38 12l2-6M42 16l6-3M35 9l-1-6" stroke="#ffd94d" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="6" r="2.2" fill="#fff3bf"/><circle cx="36" cy="4" r="1.8" fill="#ff9a3d"/></svg>',
+    vip: ICONS.car,
+    dj: ICONS.lion,
+    castle: ICONS.castle
+  };
+  var giftMenuFlashTimer = null;
+  function renderGiftMenu() {
+    var menu = $("giftMenu");
+    if (!menu) return;
+    menu.innerHTML = "";
+    ["drink", "outfit", "table", "spotlight", "spark", "vip", "dj", "castle"].forEach(function (tier) {
+      var cfg = SETTINGS.tiers[tier];
+      var row = document.createElement("div");
+      row.className = "gift-menu-row";
+      row.dataset.tier = tier;
+      row.innerHTML = (GIFT_MENU_ICONS[tier] || ICONS.heart) +
+        '<span class="gm-text"><span class="gm-gift"></span><span class="gm-fx"></span></span>';
+      row.querySelector(".gm-gift").textContent = cfg.gift;
+      row.querySelector(".gm-fx").textContent = cfg.short || cfg.label;
+      menu.appendChild(row);
+    });
+  }
+  function highlightGiftMenu(tier) {
+    if (!tier) return;
+    var menu = $("giftMenu");
+    if (!menu) return;
+    menu.querySelectorAll(".gift-menu-row").forEach(function (row) {
+      row.classList.toggle("flash", row.dataset.tier === tier);
+    });
+    clearTimeout(giftMenuFlashTimer);
+    giftMenuFlashTimer = setTimeout(function () {
+      menu.querySelectorAll(".gift-menu-row.flash").forEach(function (row) {
+        row.classList.remove("flash");
+      });
+    }, 3200);
+  }
+  renderGiftMenu();
+
   /* cold-spark gun held in the character's raised hand */
   function ensureSparkGun(person) {
     if (person.sparkGun) return person.sparkGun;
     var gun = new THREE.Group();
-    gun.position.set(0, -0.56, 0.03); /* in the hand, at the end of the arm */
+    gun.position.set(0, -0.1, 0.03); /* gripped in the hand */
     var bodyMat = ownMat(0x1b1b24, 0.38, 0.65);
     var goldMat = ownMat(0xd4a017, 0.28, 0.9);
     var steelMat = ownMat(0xb9c2cc, 0.3, 0.9);
@@ -2409,7 +3043,7 @@ function initCafe() {
     tip.position.set(0, -0.86, 0);
     gun.add(tip);
     gun.visible = false;
-    person.armR.add(gun);
+    person.handR.add(gun);
     person.sparkGun = { group: gun, tip: tip, tipGlow: tipGlow };
     return person.sparkGun;
   }
@@ -2590,23 +3224,26 @@ function initCafe() {
       giftLight.color.setHex(0xb5179e); giftLight.intensity = 170;
     }
     entry.person.excite = Math.max(entry.person.excite, 2.6);
+    entry.person.celebrateUntil = Date.now() + 2600;
   }
 
   var comboName = "", comboCount = 0, comboUntil = 0;
   var lastGiftAt = Date.now();
   var takeoverUntil = 0, takeoverName = "";
   function tierAction(gift, entry) {
-    var eff = gift.cost; /* host-edited thresholds decide the effect */
-    if (gift.tier === "outfit") {
+    /* the effect is decided ONLY by which gift name was bound to it */
+    var effect = gift.tier;
+    if (effect === "outfit") {
       var newColor = pick([0xfe2c55, 0x25f4ee, 0xffd94d, 0xb5179e, 0x2fbf71, 0xff8a00]);
       entry.person.torsoMat.color.setHex(newColor);
       entry.person.robeMat.color.setHex(newColor);
+      entry.person.hijabMat.color.setHex(newColor);
       var opos = entry.person.group.position;
       burst(opos.x, opos.y + 1.8, opos.z, 70, [newColor, 0xffffff, 0xffd94d], 2.1, 3, 1.5, 3);
       toast(entry.name + " غيّر لبسه بهدية — طقم جديد على طول");
       return;
     }
-    if (eff >= tierMin("castle")) {
+    if (effect === "castle") {
       upgradeToVip(entry);
       entry.person.torsoMat.color.setHex(0xd4a017);
       entry.person.robeMat.color.setHex(0xd4a017);
@@ -2614,7 +3251,7 @@ function initCafe() {
       takeoverName = entry.name;
       announce("الكافيه كله باسم " + entry.name + "!");
       people.forEach(function (p) { p.excite = Math.max(p.excite, 4); });
-    } else if (eff >= tierMin("dj")) {
+    } else if (effect === "dj") {
       upgradeToVip(entry);
       entry.person.torsoMat.color.setHex(0xd4a017);
       entry.person.robeMat.color.setHex(0xd4a017);
@@ -2624,22 +3261,29 @@ function initCafe() {
       djName.position.set(0, 3.6, -13.4);
       scene.add(djName);
       delay(7, function () { scene.remove(djName); });
-    } else if (eff >= tierMin("vip")) {
+    } else if (effect === "vip") {
       if (upgradeToVip(entry))
-        toast(entry.name + " خد مقعد VIP مؤقت — المكانة بتتشري بالهدايا");
-    } else if (eff >= tierMin("spark")) {
+        toast(entry.name + " خد مقعد VIP مؤقت بهدية " + gift.name);
+    } else if (effect === "spark") {
       people.forEach(function (p) { p.excite = Math.max(p.excite, 2.6); });
       toast(entry.name + " مسك مسدس الشرار ورفع إيده — نافورة شرار!");
-    } else if (eff >= tierMin("spotlight")) {
+    } else if (effect === "spotlight") {
       danceSpotlight(entry);
       toast(entry.name + " نزل يرقص في السبوت لايت");
-    } else if (eff >= tierMin("table")) {
+    } else if (effect === "table") {
       upgradeTable(entry);
       toast(entry.name + " اترقى لطاولة أحسن قريبة من السهرة");
-    } else {
+    } else if (effect === "drink") {
       var pos = entry.person.group.position;
       burst(pos.x, pos.y + 1.7, pos.z, 40, [0xfe2c55, 0xff7aa8, 0xffd94d], 1.6, 2.4, 1.3, 2.8);
       toast(entry.name + " جاله مشروب على طاولته — كونفيتي!");
+    } else {
+      /* a gift that is not bound to any effect yet: celebrate gently and
+         tell the host (only) so he can bind its name in his panel */
+      var pos2 = entry.person.group.position;
+      burst(pos2.x, pos2.y + 1.7, pos2.z, 34, [0x25f4ee, 0xffd94d, 0xffffff], 1.5, 2.2, 1.2, 2.6);
+      toast("هدية «" + gift.name + "» مش مربوطة بتأثير لسه — اربط اسمها من تبويب الهدايا");
+      logEvent("هدية غير مربوطة: " + gift.name + " من " + entry.name);
     }
   }
   function sendGift(gift, forcedName) {
@@ -2664,9 +3308,9 @@ function initCafe() {
 
     /* viewers see only the gift type and what it does */
     var effectLabel = gift.tier && SETTINGS.tiers[gift.tier] ? SETTINGS.tiers[gift.tier].label : "";
-    lastGiftText = effectLabel && gift.name.indexOf(effectLabel.split(" — ")[0]) < 0
-      ? gift.name + " — " + effectLabel : (effectLabel || gift.name);
+    lastGiftText = effectLabel ? gift.name + " — " + effectLabel : gift.name;
     showGiftBanner(lastGiftText);
+    highlightGiftMenu(gift.tier);
     drawScreens();
     updateHUD();
     renderSupporterList();
@@ -2737,26 +3381,35 @@ function initCafe() {
   ];
   function orderItemFor(entry, item) {
     var person = entry.person;
-    person.orderUntil = Date.now() + 5200;
+    person.orderUntil = Date.now() + 1400; /* hand up first, then the drink arrives */
+    person.drinkStart = Date.now() + 1300;
+    person.drinkUntil = Date.now() + 7800;
     person.excite = Math.max(person.excite, 2.2);
     var g = new THREE.Group();
     if (item.id === "cake") {
-      box(0.34, 0.16, 0.3, ownMat(0xfff3bf, 0.7), 0, 0, 0, g);
-      box(0.36, 0.06, 0.32, ownMat(item.color, 0.6), 0, 0.11, 0, g);
-      sph(0.055, ownMat(0xc9184a, 0.4), 0, 0.19, 0, g);
+      box(0.3, 0.14, 0.26, ownMat(0xfff3bf, 0.7), 0, 0, 0, g);
+      box(0.32, 0.05, 0.28, ownMat(item.color, 0.6), 0, 0.095, 0, g);
+      sph(0.05, ownMat(0xc9184a, 0.4), 0, 0.16, 0, g);
     } else {
-      cyl(0.11, 0.085, 0.24, ownMat(item.color, 0.35), 0, 0, 0, g, 16);
-      cyl(0.105, 0.105, 0.035, ownMat(0x4a2c14, 0.4), 0, 0.13, 0, g, 16);
-      var straw = cyl(0.016, 0.016, 0.3, ownMat(0xfe2c55, 0.5), 0.05, 0.22, 0, g, 8);
-      straw.rotation.z = -0.28;
+      cyl(0.075, 0.058, 0.17, ownMat(item.color, 0.3), 0, 0, 0, g, 16);
+      cyl(0.07, 0.07, 0.025, ownMat(0x4a2c14, 0.35), 0, 0.09, 0, g, 16);
+      var handle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 18),
+        ownMat(item.color, 0.35));
+      handle.position.set(0.085, 0, 0);
+      g.add(handle);
+      if (item.id === "juice" || item.id === "soda") {
+        var straw = cyl(0.011, 0.011, 0.24, ownMat(0xfe2c55, 0.5), 0.035, 0.17, 0, g, 8);
+        straw.rotation.z = -0.3;
+      }
     }
-    g.position.set(0.42, 1.32, 0.34);
-    person.group.add(g);
+    g.position.set(0, -0.09, 0.04); /* held in the right hand */
+    g.rotation.x = 0.15;
+    person.handR.add(g);
     var pos = person.group.position;
     burst(pos.x, pos.y + 1.7, pos.z, 30, [item.color, 0xffd94d, 0xffffff], 1.3, 2.0, 1.2, 2.6);
     spawnFloaters(steamTex, 7, { x0: pos.x - 0.35, x1: pos.x + 0.35, y0: pos.y + 1.45, y1: pos.y + 1.8, z0: pos.z - 0.35, z1: pos.z + 0.35 }, 0.65, 0.42, 2.2);
     tone(784, 0.28, "triangle", 0.09); tone(1046, 0.36, "triangle", 0.09, null, 0.1);
-    delay(6.5, function () { person.group.remove(g); });
+    delay(8, function () { person.handR.remove(g); });
   }
   function entryForChatUser(user) {
     var entry = supporters.get(user);
@@ -2777,6 +3430,10 @@ function initCafe() {
     showGiftBanner(cmd.label); /* viewers see only the interaction type */
     if (action === "dance") {
       person.excite = Math.max(person.excite, 4.5);
+      person.danceUntil = Date.now() + 9000;
+      person.danceStyle = Math.floor(rand(0, 4));
+      person.danceStyleUntil = Date.now() + 9000;
+      person.celebrateUntil = Date.now() + 1600;
       spawnFloaters(heartTex2, 12, { x0: pos.x - 1.4, x1: pos.x + 1.4, y0: pos.y + 1.2, y1: pos.y + 2, z0: pos.z - 1, z1: pos.z + 1 }, 1.25, 0.38, 3.2);
       tone(659, 0.3, "triangle", 0.09); tone(880, 0.4, "triangle", 0.09, null, 0.1);
     } else if (action === "wave") {
@@ -2816,17 +3473,28 @@ function initCafe() {
       if (person.mode === "sit") {
         person.setPose("stand");
         person.mode = "idle";
-        person.group.position.x += Math.sin(person.group.rotation.y) * 0.55;
-        person.group.position.z += Math.cos(person.group.rotation.y) * 0.55;
-        person.group.position.y = entry.seatType === "vip" ? 0.36 : 0;
+        var standFrom = { x: person.group.position.x, z: person.group.position.z };
+        var standTo = {
+          x: standFrom.x + Math.sin(person.group.rotation.y) * 0.6,
+          z: standFrom.z + Math.cos(person.group.rotation.y) * 0.6
+        };
+        person.groundY = entry.seatType === "vip" ? 0.36 : 0;
+        person.group.position.y = person.groundY;
+        var standT = 0;
+        animate(function (dt) {
+          standT += dt;
+          var kk = Math.min(1, standT / 0.75);
+          var ee = kk * kk * (3 - 2 * kk);
+          person.group.position.x = standFrom.x + (standTo.x - standFrom.x) * ee;
+          person.group.position.z = standFrom.z + (standTo.z - standFrom.z) * ee;
+          return kk >= 1;
+        });
       }
       person.waveUntil = Date.now() + 1600;
     } else if (action === "order") {
       orderItemFor(entry, ORDER_ITEMS[0]);
     } else if (action === "coffee") {
-      burst(pos.x, pos.y + 1.6, pos.z, 34, [0xffb45e, 0xffffff, 0xffd94d], 1.3, 2.0, 1.2, 2.6);
-      spawnFloaters(steamTex, 8, { x0: pos.x - 0.4, x1: pos.x + 0.4, y0: pos.y + 1.3, y1: pos.y + 1.7, z0: pos.z - 0.4, z1: pos.z + 0.4 }, 0.7, 0.45, 2.4);
-      tone(523, 0.25, "sine", 0.09); tone(784, 0.35, "sine", 0.09, null, 0.08);
+      orderItemFor(entry, ORDER_ITEMS[0]); /* cup in hand, sips it */
     }
     return true;
   }
@@ -2883,6 +3551,7 @@ function initCafe() {
     var dest = { x: target.x + rand(-0.5, 0.5), y: 0, z: target.z + rand(-0.35, 0.35) };
     walkPerson(entry, routeTo(entry, dest, false), function () {
       entry.person.group.rotation.y = target.ry;
+      entry.person.groundY = entry.person.group.position.y;
       entry.person.mode = target.mode;
       entry.person.excite = Math.max(entry.person.excite, 2.6);
       if (placeId === "door" || placeId === "shop") entry.person.waveUntil = Date.now() + 2400;
@@ -3073,7 +3742,7 @@ function initCafe() {
   /* ================= TikTok live bridge (the real broadcast) =================
      Real bridge (Railway) streams JSON events over SSE for @gamal.manga:
      hello (bridge up), connected (live started), join, chat,
-     gift {tier: drink/outfit/table/spotlight/vip/dj/castle, coins, user, combo},
+     gift {gift: gift name, coins (info only), user, combo} — matched by name,
      follow, share, member, streamEnd. Auto-connects on page open.
      Simulation is a separate, clearly-labelled trial and never auto-starts. */
   var BRIDGE_URL = "https://tiktok-cafe-bridge-production.up.railway.app/events";
@@ -3216,6 +3885,8 @@ function initCafe() {
       if (text) {
         chatMessage(user, text, false);
         if (!handleChatText(user, text)) seatFreeViewer("comment", user, true);
+        var talkEntry = supporters.get(user);
+        if (talkEntry) talkEntry.person.talkUntil = Date.now() + 3200;
       } else {
         seatFreeViewer("comment", user, false);
       }
@@ -3234,20 +3905,24 @@ function initCafe() {
         logEvent(user + " بعت لايكات");
       }
     } else if (type === "gift") {
-      var coins = Math.max(1, Math.round(+d.coins || +d.diamondCount || +d.value || 1));
+      var coins = Math.max(0, Math.round(+d.coins || +d.diamondCount || +d.value || 0));
       var combo = Math.max(1, Math.round(+d.combo || +d.repeatCount || 1));
-      var key = user + "|" + (d.gift || "") + "|" + coins + "|" + combo;
+      var giftName = (d.gift || d.giftName || d.gift_name || d.name || "").toString().slice(0, 40);
+      var key = user + "|" + giftName + "|" + coins + "|" + combo;
       var nowMs = Date.now();
       if (key === live.lastGiftKey && nowMs - live.lastGiftAt < 700) return;
       live.lastGiftKey = key; live.lastGiftAt = nowMs;
-      var tier = tierForCoins(coins); /* host-edited gift thresholds */
-      var base = GIFTS.filter(function (g) { return g.id === TIER_GIFT[tier]; })[0] || GIFTS[0];
+      /* the gift NAME decides the effect — coin count never does */
+      var effect = effectForGiftName(giftName);
+      var base = GIFTS.filter(function (g) { return g.id === TIER_GIFT[effect]; })[0] || GIFTS[0];
       sendGift({
-        id: base.id, tier: tier,
-        name: (d.gift || base.name).toString().slice(0, 32),
-        cost: coins
+        id: base.id, tier: effect,
+        name: giftName || base.name,
+        cost: coins /* recorded as information only */
       }, user);
-      logEvent(user + " بعت " + (d.gift || base.name) + " — " + arNum(coins) + " عملة" +
+      logEvent(user + " بعت " + (giftName || base.name) +
+        (effect ? " — " + SETTINGS.tiers[effect].label : " — مش مربوطة بتأثير") +
+        (coins ? " (" + arNum(coins) + " عملة)" : "") +
         (combo > 1 ? " (كومبو ×" + arNum(combo) + ")" : ""));
     } else if (type === "viewers" || type === "roomuser") {
       var count = Math.round(+d.count || +d.viewers || 0);
@@ -3500,9 +4175,13 @@ function initCafe() {
     if (next.tiers) {
       Object.keys(SETTINGS.tiers).forEach(function (tier) {
         var t = next.tiers[tier];
-        if (t && +t.min >= 1) SETTINGS.tiers[tier].min = Math.round(+t.min);
-        if (t && t.label) SETTINGS.tiers[tier].label = String(t.label).slice(0, 48);
+        if (!t) return;
+        if (t.label) SETTINGS.tiers[tier].label = String(t.label).slice(0, 48);
+        if (t.short) SETTINGS.tiers[tier].short = String(t.short).slice(0, 24);
+        if (t.gift) SETTINGS.tiers[tier].gift = String(t.gift).slice(0, 40);
+        if (t.aliases != null) SETTINGS.tiers[tier].aliases = String(t.aliases).slice(0, 160);
       });
+      renderGiftMenu();
     }
     if (next.commands) {
       Object.keys(SETTINGS.commands).forEach(function (id) {
@@ -3557,7 +4236,7 @@ function initCafe() {
 
   function testGift(tier) {
     var base = GIFTS.filter(function (g) { return g.id === TIER_GIFT[tier]; })[0] || GIFTS[0];
-    sendGift({ id: base.id, tier: tier, name: SETTINGS.tiers[tier].label, cost: tierMin(tier) }, "تجربة");
+    sendGift({ id: base.id, tier: tier, name: SETTINGS.tiers[tier].gift, cost: 0 }, "تجربة");
   }
 
   function handleControlMsg(ev) {
@@ -3631,42 +4310,44 @@ function initCafe() {
     if (!list) return;
     list.innerHTML = "";
     TIER_ORDER.forEach(function (tier) {
+      var cfg = SETTINGS.tiers[tier];
       var row = document.createElement("div");
       row.className = "gift-edit-row";
+      row.style.flexWrap = "wrap";
       var fx = document.createElement("div");
       fx.className = "fx";
-      var labelInput = document.createElement("input");
-      labelInput.type = "text";
-      labelInput.maxLength = 48;
-      labelInput.value = SETTINGS.tiers[tier].label;
-      labelInput.setAttribute("aria-label", "اسم الهدية وتأثيرها");
-      labelInput.style.cssText = "width:100%;text-align:start;color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07);font-size:13.5px";
-      labelInput.addEventListener("change", function () {
-        var v = labelInput.value.trim();
-        if (!v) { labelInput.value = SETTINGS.tiers[tier].label; return; }
-        SETTINGS.tiers[tier].label = v;
-        sendSettings();
-        toast("اتعدل اسم الهدية وتأثيرها: " + v);
-      });
+      fx.style.flex = "1 1 100%";
+      var fxTitle = document.createElement("b");
+      fxTitle.textContent = cfg.label;
       var fxSmall = document.createElement("small");
-      fxSmall.textContent = "الاسم والتأثير — وتبدأ من";
-      fx.appendChild(labelInput);
+      fxSmall.textContent = "الهدية اللي تعمل التأثير ده اسمها في تيك توك:";
+      fx.appendChild(fxTitle);
       fx.appendChild(fxSmall);
-      var input = document.createElement("input");
-      input.type = "number"; input.min = "1"; input.step = "1";
-      input.value = tierMin(tier);
-      input.setAttribute("aria-label", "أقل عملات لهدية " + SETTINGS.tiers[tier].label);
-      input.addEventListener("change", function () {
-        var v = Math.max(1, Math.round(+input.value || 1));
-        input.value = v;
-        SETTINGS.tiers[tier].min = v;
-        drawScreens();
-        sendSettings();
-        toast(SETTINGS.tiers[tier].label + " بقت تبدأ من " + arNum(v) + " عملة");
+      row.appendChild(fx);
+      function field(value, aria, flex, dir, onChange) {
+        var input = document.createElement("input");
+        input.type = "text";
+        input.value = value;
+        input.maxLength = 160;
+        input.setAttribute("aria-label", aria);
+        if (dir) input.dir = dir;
+        input.style.cssText = "width:auto;flex:" + flex + ";min-width:110px;text-align:start;color:#fff;" +
+          "border-color:rgba(255,205,64,.45);background:rgba(255,205,64,.07);font-size:13.5px";
+        input.addEventListener("change", function () { onChange(input.value.trim(), input); });
+        row.appendChild(input);
+        return input;
+      }
+      field(cfg.gift, "اسم هدية تيك توك لتأثير " + cfg.label, "1.2", "auto", function (v, input) {
+        if (!v) { input.value = cfg.gift; return; }
+        cfg.gift = v;
+        sendSettings(); renderGiftMenu();
+        toast("هدية «" + v + "» بقت تعمل: " + cfg.label);
       });
-      var coins = document.createElement("span");
-      coins.className = "coins-label";
-      coins.textContent = "عملة";
+      field(cfg.aliases, "أسماء تانية لنفس الهدية مفصولة بفاصلة", "1.6", "auto", function (v) {
+        cfg.aliases = v;
+        sendSettings();
+        toast("اتعدلت الأسماء البديلة لهدية " + cfg.gift);
+      });
       var test = document.createElement("button");
       test.className = "test-btn";
       test.textContent = "تجربة";
@@ -3675,7 +4356,7 @@ function initCafe() {
         testGift(tier);
         sendControl({ cmd: "test-gift", tier: tier });
       });
-      row.appendChild(fx); row.appendChild(input); row.appendChild(coins); row.appendChild(test);
+      row.appendChild(test);
       list.appendChild(row);
     });
   }
@@ -3946,97 +4627,352 @@ function initCafe() {
   var lastInteract = performance.now();
   controls.autoRotateSpeed = 0.55;
 
-  /* ================= People animation ================= */
+  /* ================= People animation =================
+     Articulated, blended motion: gait with knees/elbows, sit/stand
+     transitions, four dance styles, wave, clap, coffee sipping, talking
+     gestures, celebration, breathing, blinking and gaze shifts. Every
+     joint eases toward its target so movements flow into each other. */
   function updatePeople(dt, t) {
     var amp = RM ? 0.35 : 1;
+    var nowMs = Date.now();
+    var kFast = 1 - Math.exp(-dt * 16);
+    var kMed = 1 - Math.exp(-dt * 9);
+    var kSlow = 1 - Math.exp(-dt * 4.5);
+    function ease(obj, prop, target, k) {
+      obj[prop] += (target - obj[prop]) * k;
+    }
+    function gestureW(until) {
+      if (until <= nowMs) return 0;
+      return Math.min(1, (until - nowMs) / 450); /* fade out; easing fades in */
+    }
+
     for (var i = 0; i < people.length; i++) {
       var p = people[i];
       var ph = p.phase;
+      if (p.groundY == null) p.groundY = p.group.position.y;
       if (p.excite > 0) p.excite = Math.max(0, p.excite - dt);
       var ex = Math.min(1, p.excite);
-      if (p.mode === "dance" || p === you) {
-        var bounce = Math.abs(Math.sin(t * 4.4 + ph)) * (0.09 + ex * 0.13) * amp;
-        p.group.position.y = p.baseY + bounce;
-        p.upper.rotation.z = Math.sin(t * 4.4 + ph) * 0.09 * amp;
-        p.upper.rotation.y = Math.sin(t * 2.2 + ph) * 0.22 * amp;
-        p.armL.rotation.x = -0.7 + Math.sin(t * 4.4 + ph) * (0.75 + ex * 0.9) * amp - ex * 1.1;
-        p.armR.rotation.x = -0.7 + Math.cos(t * 4.4 + ph) * (0.75 + ex * 0.9) * amp - ex * 1.1;
-        p.armL.rotation.z = -0.35 - ex * 0.5;
-        p.armR.rotation.z = 0.35 + ex * 0.5;
-        p.headG.rotation.z = Math.sin(t * 2.2 + ph) * 0.1 * amp;
-      } else if (p.mode === "sit") {
-        p.upper.rotation.z = Math.sin(t * 2.2 + ph) * (0.045 + ex * 0.08) * amp;
-        p.upper.position.y = -0.44 + Math.abs(Math.sin(t * 4.4 + ph)) * ex * 0.07 * amp;
-        p.armL.rotation.x = -0.55 + Math.sin(t * 4.4 + ph) * ex * 1.5 * amp - ex * 1.2;
-        p.armR.rotation.x = -0.55 + Math.cos(t * 4.4 + ph) * ex * 1.5 * amp - ex * 1.2;
-        p.headG.rotation.y = Math.sin(t * 0.7 + ph) * 0.3 * amp;
-        p.headG.rotation.z = Math.sin(t * 2.2 + ph) * (0.05 + ex * 0.09) * amp;
-      } else if (p.mode === "walk") {
-        var swing = Math.sin(t * 9 + ph) * 0.62 * amp;
-        p.legL.rotation.x = swing;
-        p.legR.rotation.x = -swing;
-        p.armL.rotation.x = -swing * 0.75;
-        p.armR.rotation.x = swing * 0.75;
-        p.upper.position.y = Math.abs(Math.cos(t * 9 + ph)) * 0.05 * amp;
-        p.upper.rotation.z = Math.sin(t * 9 + ph) * 0.04;
+      var sitting = p.poseBlend > 0.5 || p.mode === "sit";
+      var dancing = p.mode === "dance" || p === you || p.danceUntil > nowMs;
+      var beat = t * 4.4 + ph; /* ~ music beat */
+
+      /* sit / stand blend */
+      var blendRate = dt * 2.1;
+      if (p.poseBlend < p.poseTarget) p.poseBlend = Math.min(p.poseTarget, p.poseBlend + blendRate);
+      else if (p.poseBlend > p.poseTarget) p.poseBlend = Math.max(p.poseTarget, p.poseBlend - blendRate);
+      var sb = p.poseBlend * p.poseBlend * (3 - 2 * p.poseBlend); /* smoothstep */
+      p.legs.position.y = -0.4 * sb;
+      if (p.robe.visible) {
+        p.robe.scale.y = 1 - 0.28 * sb;
+        p.robe.position.y = 0.58 - 0.18 * sb;
+        if (p.robeTrim.visible) p.robeTrim.position.y = 0.14 - 0.04 * sb;
+      }
+
+      /* breathing + blink + gaze (always alive) */
+      var breath = Math.sin(t * 1.7 + ph) * 0.5 + 0.5;
+      p.chest.scale.x = p.chestBaseX * (1 + breath * 0.018 * amp);
+      if (t > p.nextBlink) { p.blinkUntil = t + 0.13; p.nextBlink = t + rand(2.2, 5.2); }
+      var eyeScaleY = t < p.blinkUntil ? 0.12 : 1;
+      p.eyeL.scale.y += (eyeScaleY - p.eyeL.scale.y) * kFast;
+      p.eyeR.scale.y = p.eyeL.scale.y;
+      if (t > p.gazeUntil) {
+        p.gazeYaw = rand(-0.55, 0.55);
+        p.gazeUntil = t + rand(1.8, 4.5);
+      }
+      /* occasional talking gesture while idle / seated */
+      if ((p.mode === "idle" || p.mode === "sit") && t > p.idleGestureAt) {
+        p.talkUntil = nowMs + rand(1800, 3400);
+        p.idleGestureAt = t + rand(7, 18);
+      }
+      var talkW = gestureW(p.talkUntil);
+      if (talkW > 0) {
+        p.mouth.scale.y = 1 + Math.abs(Math.sin(t * 9 + ph)) * 1.6 * talkW;
+        p.mouth.scale.x = 1 + Math.sin(t * 4.5 + ph) * 0.25 * talkW;
+      } else if (dancing && ex > 0.4) {
+        p.mouth.scale.y = 1.5; p.mouth.scale.x = 1.25; /* singing along */
+      } else {
+        p.mouth.scale.y += (1 - p.mouth.scale.y) * kMed;
+        p.mouth.scale.x += (1 - p.mouth.scale.x) * kMed;
+      }
+
+      /* ---- base pose targets by mode ---- */
+      var armLX = 0.06, armRX = 0.06, armLZ = -0.14, armRZ = 0.14;
+      var elbL = -0.22, elbR = -0.22;
+      var legLX = 0, legRX = 0, kneeL = 0.04, kneeR = 0.04;
+      var upperY = 0, upperZ = 0, upperYX = 0, upperLean = p.stoop;
+      var headX = 0, headY = p.gazeYaw, headZ = 0;
+      var bounceY = 0;
+
+      if (p.mode === "walk") {
+        var speed = Math.max(0.4, p.walkSpeed || 1.6);
+        p.gait += dt * (3.4 + speed * 1.9) * (RM ? 0.6 : 1);
+        var gs = Math.sin(p.gait), gc = Math.cos(p.gait);
+        var swingAmp = Math.min(0.62, 0.3 + speed * 0.14) * amp;
+        legLX = gs * swingAmp;
+        legRX = -gs * swingAmp;
+        kneeL = Math.max(0.03, -gc) * 0.85 * amp + Math.max(0, gs) * 0.12;
+        kneeR = Math.max(0.03, gc) * 0.85 * amp + Math.max(0, -gs) * 0.12;
+        armLX = -gs * swingAmp * 0.72;
+        armRX = gs * swingAmp * 0.72;
+        elbL = -0.35 - Math.max(0, gs) * 0.4;
+        elbR = -0.35 - Math.max(0, -gs) * 0.4;
+        bounceY = Math.abs(gc) * 0.045 * amp;
+        upperZ = gs * 0.045 * amp;
+        upperYX = gs * 0.09 * amp;
+        upperLean = 0.07 + speed * 0.012;
+        headY = gs * -0.05;
+        headX = -0.03;
+      } else if (dancing && !sitting) {
+        if (nowMs > p.danceStyleUntil) {
+          p.danceStyle = Math.floor(rand(0, 4));
+          p.danceStyleUntil = nowMs + rand(7000, 11500);
+        }
+        var energy = (0.55 + ex * 0.65) * amp;
+        if (p.danceStyle === 0) { /* side-step sway */
+          var ss = Math.sin(beat);
+          bounceY = Math.abs(Math.cos(beat)) * 0.07 * energy;
+          upperZ = ss * 0.13 * energy;
+          upperYX = ss * 0.2 * energy;
+          legLX = Math.max(0, ss) * 0.34 * energy;
+          legRX = Math.max(0, -ss) * 0.34 * energy;
+          kneeL = 0.12 + Math.max(0, -ss) * 0.3 * energy;
+          kneeR = 0.12 + Math.max(0, ss) * 0.3 * energy;
+          armLX = -0.9 + ss * 0.85 * energy - ex * 0.7;
+          armRX = -0.9 - ss * 0.85 * energy - ex * 0.7;
+          armLZ = -0.45 - ex * 0.35; armRZ = 0.45 + ex * 0.35;
+          elbL = -0.5 + Math.cos(beat) * 0.4 * energy;
+          elbR = -0.5 - Math.cos(beat) * 0.4 * energy;
+          headZ = ss * 0.12 * energy; headY = ss * 0.25;
+        } else if (p.danceStyle === 1) { /* shoulder shimmy */
+          var sh = Math.sin(beat * 2);
+          bounceY = Math.abs(Math.sin(beat)) * 0.045 * energy;
+          upperYX = sh * 0.16 * energy;
+          upperZ = Math.sin(beat) * 0.06 * energy;
+          legLX = Math.sin(beat) * 0.14 * energy;
+          legRX = -Math.sin(beat) * 0.14 * energy;
+          kneeL = kneeR = 0.16 * energy;
+          armLX = -0.85 + sh * 0.22 * energy;
+          armRX = -0.85 - sh * 0.22 * energy;
+          armLZ = -0.75; armRZ = 0.75;
+          elbL = -1.15 + Math.cos(beat * 2) * 0.35 * energy;
+          elbR = -1.15 - Math.cos(beat * 2) * 0.35 * energy;
+          headZ = sh * 0.09 * energy; headY = sh * 0.18;
+          headX = Math.abs(Math.sin(beat)) * 0.08;
+        } else if (p.danceStyle === 2) { /* arm wave + twist */
+          var aw = Math.sin(beat * 0.5 + ph) > 0 ? 1 : -1;
+          bounceY = Math.abs(Math.sin(beat)) * 0.06 * energy;
+          upperYX = Math.sin(beat * 0.5) * 0.34 * energy;
+          upperZ = Math.cos(beat) * 0.08 * energy;
+          legLX = Math.sin(beat) * 0.2 * energy;
+          legRX = -Math.sin(beat) * 0.2 * energy;
+          kneeL = 0.14 + Math.max(0, Math.cos(beat)) * 0.25 * energy;
+          kneeR = 0.14 + Math.max(0, -Math.cos(beat)) * 0.25 * energy;
+          armLX = aw > 0 ? -2.55 + Math.sin(beat * 2) * 0.3 * energy : -0.35;
+          armRX = aw > 0 ? -0.35 : -2.55 + Math.cos(beat * 2) * 0.3 * energy;
+          armLZ = aw > 0 ? -0.3 : -0.55;
+          armRZ = aw > 0 ? 0.55 : 0.3;
+          elbL = aw > 0 ? -0.45 + Math.sin(beat * 2 + 1) * 0.5 * energy : -0.9;
+          elbR = aw > 0 ? -0.9 : -0.45 + Math.cos(beat * 2 + 1) * 0.5 * energy;
+          headZ = Math.sin(beat) * 0.1 * energy;
+          headX = -0.12 * energy;
+        } else { /* celebrate bounce + overhead clap */
+          var cb = Math.abs(Math.sin(beat));
+          bounceY = cb * (0.08 + ex * 0.09) * amp;
+          upperZ = Math.sin(beat) * 0.07 * energy;
+          upperLean = -0.04;
+          legLX = Math.sin(beat) * 0.16 * energy;
+          legRX = -Math.sin(beat) * 0.16 * energy;
+          kneeL = kneeR = (1 - cb) * 0.4 * energy + 0.06;
+          var clapPhase = Math.sin(beat * 2) * 0.3 * energy;
+          armLX = -2.7 + clapPhase; armRX = -2.7 - clapPhase;
+          armLZ = -0.38 + Math.sin(beat * 2) * 0.22 * energy;
+          armRZ = 0.38 - Math.sin(beat * 2) * 0.22 * energy;
+          elbL = elbR = -0.35;
+          headX = -0.22 * energy;
+          headZ = Math.sin(beat) * 0.08;
+        }
       } else if (p.mode === "dj") {
-        p.group.position.y = 0.7 + Math.abs(Math.sin(t * 4.4)) * (0.07 + ex * 0.12) * amp;
-        p.upper.rotation.z = Math.sin(t * 4.4) * 0.1 * amp;
-        p.armL.rotation.x = -1.15 + Math.sin(t * 8.8) * 0.35 * amp;
-        p.armR.rotation.x = -0.4 - ex * 2.2 + Math.cos(t * 4.4) * (0.3 + ex * 0.8) * amp;
-        p.armR.rotation.z = 0.3 + ex * 0.55;
-        p.headG.rotation.x = Math.sin(t * 4.4) * 0.14 * amp;
-      } else { /* idle */
-        p.upper.rotation.z = Math.sin(t * 1.4 + ph) * 0.03 * amp;
-        p.headG.rotation.y = Math.sin(t * 0.55 + ph) * 0.38 * amp;
-        if (p !== bartender) {
-          p.armL.rotation.x = Math.sin(t * 1.4 + ph) * 0.08 * amp;
+        var djBeat = t * 4.4;
+        bounceY = Math.abs(Math.sin(djBeat)) * (0.05 + ex * 0.07) * amp;
+        upperZ = Math.sin(djBeat) * 0.09 * amp;
+        upperLean = 0.12;
+        armLX = -1.05 + Math.sin(djBeat * 2) * 0.28 * amp; /* scratching */
+        elbL = -0.55 + Math.cos(djBeat * 2) * 0.4 * amp;
+        armRX = -0.5 - ex * 2 + Math.cos(djBeat) * (0.25 + ex * 0.7) * amp;
+        armRZ = 0.3 + ex * 0.5;
+        elbR = -0.7 + ex * 0.4;
+        headX = Math.sin(djBeat) * 0.13 * amp;
+        headY = Math.sin(djBeat * 0.5) * 0.3;
+        kneeL = kneeR = Math.abs(Math.cos(djBeat)) * 0.18 * amp;
+      } else if (sitting) {
+        /* seated groove / relaxed sitting */
+        var groove = dancing ? 1 : 0.35 + ex * 0.65;
+        upperZ = Math.sin(beat) * 0.055 * groove * amp;
+        upperYX = Math.sin(beat * 0.5 + ph) * 0.1 * groove * amp;
+        upperLean = 0.06 + Math.abs(Math.sin(beat)) * 0.05 * groove * amp;
+        bounceY = Math.abs(Math.sin(beat)) * ex * 0.035 * amp;
+        armLX = -0.42 + Math.sin(beat) * 0.3 * groove * ex * amp - ex * 0.55;
+        armRX = -0.42 + Math.cos(beat) * 0.3 * groove * ex * amp - ex * 0.55;
+        armLZ = -0.2 - ex * 0.3; armRZ = 0.2 + ex * 0.3;
+        elbL = -0.65 + Math.cos(beat) * 0.3 * groove * ex * amp;
+        elbR = -0.65 + Math.sin(beat) * 0.3 * groove * ex * amp;
+        headY = p.gazeYaw * (1 - ex * 0.6) + Math.sin(beat * 0.5) * 0.14 * groove;
+        headZ = Math.sin(beat) * 0.06 * groove * amp;
+        headX = Math.abs(Math.sin(beat)) * 0.06 * groove * amp;
+      } else { /* idle standing: weight shift, breathing, looking around */
+        var shift = Math.sin(t * 0.45 + ph);
+        upperZ = shift * 0.035 * amp;
+        upperYX = Math.sin(t * 0.3 + ph) * 0.08 * amp;
+        armLX = Math.sin(t * 1.1 + ph) * 0.07 * amp;
+        armRX = Math.cos(t * 1.0 + ph) * 0.07 * amp;
+        elbL = -0.24 + Math.sin(t * 0.8 + ph) * 0.08;
+        elbR = -0.24 + Math.cos(t * 0.9 + ph) * 0.08;
+        kneeL = 0.05 + Math.max(0, shift) * 0.09;
+        kneeR = 0.05 + Math.max(0, -shift) * 0.09;
+        legLX = shift * 0.03; legRX = -shift * 0.03;
+        headY = p.gazeYaw;
+        headX = Math.sin(t * 0.6 + ph) * 0.05;
+        if (p.holdTray) { /* waiter: tray arm up, other arm behind */
+          armRX = -1.35; armRZ = 0.42; elbR = -0.25;
+          armLX = 0.42; elbL = -0.7;
         }
       }
-    }
-    /* cold-spark celebration pose: gun arm raised high, head up, bouncing */
-    var nowMs2 = Date.now();
-    for (var j = 0; j < people.length; j++) {
-      var sp2 = people[j];
-      if (sp2.sparkUntil > nowMs2) {
-        var remain = (sp2.sparkUntil - nowMs2) / 1000;
-        var raise = Math.min(1, remain / 0.45); /* ease the arm down at the end */
-        sp2.armR.rotation.x = -0.55 + (-2.9 + 0.55) * raise + Math.sin(t * 26 + sp2.phase) * 0.045 * raise;
-        sp2.armR.rotation.z = 0.3 * raise;
-        sp2.armL.rotation.x = -2.2 * raise + Math.sin(t * 4.4 + sp2.phase) * 0.35;
-        sp2.headG.rotation.x = -0.38 * raise;
-        sp2.upper.rotation.z = Math.sin(t * 4.4 + sp2.phase) * 0.07;
-        if (sp2.mode !== "sit") sp2.group.position.y = sp2.baseY + Math.abs(Math.sin(t * 4.4 + sp2.phase)) * 0.1 * amp;
+
+      /* ---- gesture overlays (weighted, so they blend in/out) ---- */
+      var waveW = gestureW(p.waveUntil);
+      if (waveW > 0 && p.sparkUntil <= nowMs) {
+        armRX += (-2.6 - armRX) * waveW;
+        armRZ += (0.32 - armRZ) * waveW;
+        elbR += ((-0.25 + Math.sin(t * 9 + ph) * 0.55 * amp) - elbR) * waveW;
+        headZ += Math.sin(t * 4.5 + ph) * 0.1 * waveW;
+        upperZ += Math.sin(t * 4.5 + ph) * 0.04 * waveW;
+      }
+      var clapW = gestureW(p.clapUntil);
+      if (clapW > 0 && p.sparkUntil <= nowMs) {
+        var clapSwing = Math.sin(t * 11 + ph) * 0.34 * amp;
+        armLX += (-1.05 - armLX) * clapW;
+        armRX += (-1.05 - armRX) * clapW;
+        armLZ += ((-0.28 + clapSwing) - armLZ) * clapW;
+        armRZ += ((0.28 - clapSwing) - armRZ) * clapW;
+        elbL += (-0.55 - elbL) * clapW;
+        elbR += (-0.55 - elbR) * clapW;
+        headX += Math.abs(Math.sin(t * 5.5 + ph)) * 0.12 * clapW;
+        bounceY += Math.abs(Math.sin(t * 5.5 + ph)) * 0.03 * clapW * amp;
+      }
+      var orderW = gestureW(p.orderUntil);
+      if (orderW > 0 && p.sparkUntil <= nowMs && waveW === 0) {
+        armRX += (-2.15 - armRX) * orderW; /* hand up: "هات قهوة!" */
+        elbR += (-0.3 - elbR) * orderW;
+        headY += (0.25 - headY) * orderW;
+      }
+      var drinkW = nowMs > (p.drinkStart || 0) ? gestureW(p.drinkUntil) : 0;
+      if (drinkW > 0 && p.sparkUntil <= nowMs) {
+        /* sip cycle: raise cup, tilt head back, lower, repeat */
+        var sip = Math.pow(Math.max(0, Math.sin(t * 1.5 + ph)), 1.6);
+        armRX += ((-0.5 - sip * 0.18) - armRX) * drinkW;
+        armRZ += (0.16 - armRZ) * drinkW;
+        elbR += ((-1.15 - sip * 1.1) - elbR) * drinkW;
+        headX += (-0.28 * sip) * drinkW;
+        headY += (0 - headY) * drinkW * 0.7;
+      }
+      if (talkW > 0 && p.sparkUntil <= nowMs && waveW === 0 && clapW === 0 && !p.holdTray) {
+        var tg = Math.sin(t * 5.2 + ph), tg2 = Math.cos(t * 4.3 + ph);
+        armLX += ((-0.62 + tg * 0.3 * amp) - armLX) * talkW;
+        armRX += ((-0.62 + tg2 * 0.3 * amp) - armRX) * talkW;
+        armLZ += (-0.42 - armLZ) * talkW;
+        armRZ += (0.42 - armRZ) * talkW;
+        elbL += ((-0.95 + tg2 * 0.35) - elbL) * talkW;
+        elbR += ((-0.95 + tg * 0.35) - elbR) * talkW;
+        headX += Math.sin(t * 6.5 + ph) * 0.06 * talkW;
+        headZ += Math.sin(t * 3.1 + ph) * 0.07 * talkW;
+        upperLean += 0.05 * talkW;
+      }
+      var jumpW = gestureW(p.jumpUntil);
+      if (jumpW > 0 && !sitting) {
+        var jumpPhase = Math.abs(Math.sin(t * 6.2 + ph));
+        bounceY = Math.max(bounceY, jumpPhase * 0.4 * jumpW * amp);
+        armLX += (-2.7 - armLX) * jumpW;
+        armRX += (-2.7 - armRX) * jumpW;
+        elbL += (-0.2 - elbL) * jumpW;
+        elbR += (-0.2 - elbR) * jumpW;
+        kneeL += ((1 - jumpPhase) * 0.7 + jumpPhase * 0.45 - kneeL) * jumpW;
+        kneeR += ((1 - jumpPhase) * 0.7 + jumpPhase * 0.45 - kneeR) * jumpW;
+        legLX += (-0.18 - legLX) * jumpW;
+        legRX += (0.22 - legRX) * jumpW;
+        headX += -0.18 * jumpW;
+      }
+      var celebW = gestureW(p.celebrateUntil);
+      if (celebW > 0 && p.sparkUntil <= nowMs && !sitting) {
+        bounceY = Math.max(bounceY, Math.abs(Math.sin(beat)) * 0.12 * celebW * amp);
+        armLX += (-2.8 + Math.sin(beat * 2) * 0.25 - armLX) * celebW;
+        armRX += (-2.8 - Math.sin(beat * 2) * 0.25 - armRX) * celebW;
+        headX += -0.25 * celebW;
+      }
+      /* cold-spark celebration: gun arm raised high, head up, bouncing */
+      if (p.sparkUntil > nowMs) {
+        var remain = (p.sparkUntil - nowMs) / 1000;
+        var raise = Math.min(1, remain / 0.45);
+        armRX = armRX + (-2.95 + Math.sin(t * 26 + ph) * 0.04 * amp - armRX) * raise;
+        armRZ = armRZ + (0.24 - armRZ) * raise;
+        elbR = elbR + (-0.06 - elbR) * raise;
+        armLX = armLX + (-2.3 + Math.sin(beat) * 0.4 * amp - armLX) * raise;
+        elbL = elbL + (-0.4 - elbL) * raise;
+        headX = headX + (-0.4 - headX) * raise;
+        headY = headY * (1 - raise);
+        if (!sitting) bounceY = Math.max(bounceY, Math.abs(Math.sin(beat)) * 0.1 * raise * amp);
+        else bounceY = Math.max(bounceY, Math.abs(Math.sin(beat)) * 0.04 * raise * amp);
+      }
+
+      /* seated legs override (blended with standing/walking legs) */
+      if (sb > 0.01) {
+        legLX = legLX * (1 - sb) + (-1.48) * sb;
+        legRX = legRX * (1 - sb) + (-1.42) * sb;
+        kneeL = kneeL * (1 - sb) + 1.42 * sb;
+        kneeR = kneeR * (1 - sb) + 1.48 * sb;
+        if (p.sparkUntil <= nowMs && waveW === 0 && clapW === 0 && drinkW === 0 && talkW === 0 &&
+            !dancing && ex < 0.3) {
+          armLX = armLX * (1 - sb) + (-0.48) * sb;
+          armRX = armRX * (1 - sb) + (-0.48) * sb;
+          elbL = elbL * (1 - sb) + (-0.55) * sb;
+          elbR = elbR * (1 - sb) + (-0.55) * sb;
+        }
+      }
+      upperY = -0.4 * sb + bounceY * 0.35;
+
+      /* ---- apply with easing (smooth transitions between movements) ---- */
+      var kArm = p.mode === "walk" ? kFast : kMed;
+      ease(p.armL.rotation, "x", armLX, kArm);
+      ease(p.armR.rotation, "x", armRX, kArm);
+      ease(p.armL.rotation, "z", armLZ, kArm);
+      ease(p.armR.rotation, "z", armRZ, kArm);
+      ease(p.elbowL.rotation, "x", elbL, kArm);
+      ease(p.elbowR.rotation, "x", elbR, kArm);
+      ease(p.legL.rotation, "x", legLX, kFast);
+      ease(p.legR.rotation, "x", legRX, kFast);
+      ease(p.kneeL.rotation, "x", kneeL, kFast);
+      ease(p.kneeR.rotation, "x", kneeR, kFast);
+      ease(p.upper.rotation, "z", upperZ, kMed);
+      ease(p.upper.rotation, "y", upperYX, kMed);
+      ease(p.upper.rotation, "x", upperLean, kMed);
+      ease(p.upper.position, "y", upperY, kFast);
+      ease(p.headG.rotation, "x", headX, kMed);
+      ease(p.headG.rotation, "y", headY, kSlow);
+      ease(p.headG.rotation, "z", headZ, kMed);
+      if (p.mode !== "walk") {
+        p.group.position.y = p.groundY + bounceY;
+      }
+      /* contact shadow stays on the floor while jumping/bouncing */
+      if (p.shadowBlob) {
+        p.shadowBlob.position.y = 0.02 - bounceY / Math.max(0.5, p.group.scale.y);
       }
     }
-    for (var k2 = 0; k2 < people.length; k2++) {
-      var pp = people[k2];
-      if (pp.waveUntil > nowMs2 && pp.sparkUntil <= nowMs2) {
-        pp.armR.rotation.x = -2.65;
-        pp.armR.rotation.z = 0.35 + Math.sin(t * 9 + pp.phase) * 0.45;
-        pp.headG.rotation.z = Math.sin(t * 4.5 + pp.phase) * 0.12;
-      } else if (pp.clapUntil > nowMs2 && pp.sparkUntil <= nowMs2) {
-        var clapSwing = Math.sin(t * 11 + pp.phase) * 0.38;
-        pp.armL.rotation.x = -1.45; pp.armR.rotation.x = -1.45;
-        pp.armL.rotation.z = -0.55 + clapSwing;
-        pp.armR.rotation.z = 0.55 - clapSwing;
-        pp.headG.rotation.x = Math.abs(Math.sin(t * 5.5 + pp.phase)) * 0.16;
-      }
-    }
-    for (var k3 = 0; k3 < people.length; k3++) {
-      var po = people[k3];
-      if (po.orderUntil > nowMs2 && po.sparkUntil <= nowMs2 && po.waveUntil <= nowMs2) {
-        po.armR.rotation.x = -1.25;
-        po.armR.rotation.z = 0.25;
-      }
-      if (po.jumpUntil > nowMs2 && po.mode !== "sit") {
-        po.group.position.y = po.baseY + Math.abs(Math.sin(t * 7 + po.phase)) * 0.42 * amp;
-        po.armL.rotation.x = -2.6; po.armR.rotation.x = -2.6;
-      }
-    }
+
     /* bartender shakes a drink */
-    bartender.armR.rotation.x = -1.7 + Math.sin(t * 11) * 0.4 * amp;
-    bartender.armL.rotation.x = -1.5 + Math.cos(t * 11) * 0.35 * amp;
+    bartender.talkUntil = 0;
+    ease(bartender.armR.rotation, "x", -1.55 + Math.sin(t * 11) * 0.35 * amp, kFast);
+    ease(bartender.armL.rotation, "x", -1.4 + Math.cos(t * 11) * 0.3 * amp, kFast);
+    ease(bartender.elbowR.rotation, "x", -0.9 + Math.cos(t * 11) * 0.45 * amp, kFast);
+    ease(bartender.elbowL.rotation, "x", -0.9 + Math.sin(t * 11) * 0.45 * amp, kFast);
     youRing.rotation.z = t * 0.9;
     youRing.scale.setScalar(1 + Math.sin(t * 3.2) * 0.06);
   }
@@ -4067,6 +5003,8 @@ function initCafe() {
         b.mesh.rotation.x = 0.32 + Math.cos(t * 0.7 + b.phase) * 0.2;
         b.mesh.material.opacity = energy * (0.75 + 0.45 * Math.sin(t * 4.4 + b.phase));
       });
+      dust.rotation.y = t * 0.008;
+      dust.position.y = Math.sin(t * 0.24) * 0.22;
       pinkLight.intensity = 82 + Math.sin(t * 2.2) * 22;
       cyanLight.intensity = 74 + Math.cos(t * 1.9) * 20;
       if (giftLight.intensity > 0) giftLight.intensity = Math.max(0, giftLight.intensity - dt * 55);

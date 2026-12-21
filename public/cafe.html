@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>كافيه TikTok 3D — البث الحقيقي</title>
+<title>شارع احلام العصر — كافيه TikTok 3D</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -39,7 +39,7 @@
 
   /* TikTok safe-area guides (broadcast mode) */
   #guides { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 5; }
-  body.broadcast.guides-on #guides { display: block; }
+  body.mode-host.guides-on #guides { display: block; }
   #guides .rail {
     position: absolute; top: 34%; bottom: 18%; inset-inline-end: 8px; width: 56px;
     border: 1.5px dashed rgba(37,244,238,.75); border-radius: 14px;
@@ -102,7 +102,56 @@
     backdrop-filter: blur(8px); min-height: 38px;
   }
   #views button.on { background: rgba(254,44,85,.85); color: #fff; border-color: transparent; }
-  body.broadcast #views, body.broadcast #aspectSeg { display: none; }
+  /* ===== Two entries: viewer screen (clean) vs host control ===== */
+  body.mode-viewer #hud, body.mode-viewer #views, body.mode-viewer #panel,
+  body.mode-viewer #liveBanner, body.mode-viewer #chatFeed, body.mode-viewer #toast,
+  body.mode-viewer #hint, body.mode-viewer #guides, body.mode-viewer #errBox,
+  body.mode-choose #hud, body.mode-choose #views, body.mode-choose #panel,
+  body.mode-choose #liveBanner, body.mode-choose #chatFeed, body.mode-choose #toast,
+  body.mode-choose #hint, body.mode-choose #guides, body.mode-choose #errBox {
+    display: none !important;
+  }
+  #entryChooser {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    place-items: center; padding: 20px;
+    background: radial-gradient(800px 480px at 85% -10%, rgba(254,44,85,.28), transparent 60%),
+      radial-gradient(800px 480px at 10% 110%, rgba(37,244,238,.22), transparent 60%),
+      rgba(7,5,16,.88); backdrop-filter: blur(6px);
+  }
+  body.mode-choose #entryChooser { display: grid; }
+  .chooser-box { width: min(560px, 100%); text-align: center; }
+  .chooser-box h1 {
+    margin: 0 0 6px; font-size: clamp(34px, 9vw, 54px); font-weight: 900; line-height: 1.2;
+    text-shadow: 0 3px 0 rgba(37,244,238,.5), 0 0 42px rgba(254,44,85,.65);
+  }
+  .chooser-box p { margin: 0 0 20px; color: #cfc9ee; font-weight: 700; font-size: 15px; line-height: 1.7; }
+  .entry-btn {
+    display: block; width: 100%; text-align: start; margin-bottom: 12px;
+    border-radius: 20px; padding: 18px 20px; color: #fff;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07);
+  }
+  .entry-btn b { display: block; font-size: 21px; font-weight: 900; margin-bottom: 4px; }
+  .entry-btn span { display: block; font-size: 14px; font-weight: 700; color: #d9d3f5; line-height: 1.65; }
+  .entry-btn.viewer-entry { background: linear-gradient(130deg, rgba(254,44,85,.9), rgba(114,9,183,.9)); border-color: transparent; }
+  .entry-btn.viewer-entry span { color: #ffe3ea; }
+  .entry-btn:active { transform: scale(.98); }
+  #giftBanner {
+    position: fixed; z-index: 25; bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    inset-inline: 0; margin-inline: auto; width: fit-content; max-width: 92vw;
+    text-align: center; pointer-events: none; display: none;
+    background: rgba(10,7,26,.78); border: 1.5px solid rgba(255,205,64,.65); color: #fff6d8;
+    font-weight: 900; font-size: clamp(16px, 4.6vw, 24px); line-height: 1.45;
+    border-radius: 999px; padding: 9px 26px; backdrop-filter: blur(8px);
+    box-shadow: 0 14px 40px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s;
+  }
+  body.mode-viewer #giftBanner { display: block; }
+  body.mode-viewer #giftBanner.show { opacity: 1; transform: none; }
+  #exitCorner {
+    position: fixed; z-index: 40; top: 0; inset-inline-start: 0; width: 72px; height: 72px;
+    display: none; background: transparent; border: 0; padding: 0; min-height: 0;
+  }
+  body.mode-viewer #exitCorner { display: block; }
 
   /* ===== Announcement + toast ===== */
   #announce {
@@ -142,8 +191,6 @@
     font-weight: 900; font-size: 14px; border-radius: 13px; padding: 8px 6px;
   }
   #tabs button.on { background: linear-gradient(120deg, #fe2c55, #7209b7); color: #fff; border-color: transparent; }
-  body.broadcast #tabs { display: none; }
-  body.broadcast #interactRow { display: none !important; }
   body.panel-collapsed .tabpage { display: none !important; }
   #collapseBtn { flex: none !important; width: 74px; }
 
@@ -151,7 +198,6 @@
   .tabpage.on { display: block; }
 
   #nameRow { display: flex; gap: 8px; margin-bottom: 9px; align-items: center; }
-  body.broadcast #nameRow { display: none; }
   #nameRow label { font-size: 13px; font-weight: 800; color: #cfc9ee; white-space: nowrap; }
   #supporterName {
     flex: 1; min-width: 0; min-height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22);
@@ -219,7 +265,6 @@
   .chat-msg.gift-msg b { color: #ffd94d; }
   @keyframes chatIn { from { opacity: 0; transform: translateY(10px); } }
   @media (max-width: 640px) { #chatFeed { bottom: 292px; } }
-  body.broadcast #chatFeed { bottom: 150px; }
 
   #liveBanner {
     position: fixed; z-index: 21; top: 62px; inset-inline: 0; margin-inline: auto;
@@ -233,8 +278,6 @@
   @media (max-width: 640px) {
     #liveBanner { top: 208px; font-size: 13px; padding: 6px 14px; border-radius: 18px; }
   }
-  body.broadcast #liveBanner { top: 54px; }
-  @media (max-width: 640px) { body.broadcast #liveBanner { top: 118px; } }
 
   #errBox {
     position: fixed; z-index: 60; inset-inline: 14px; top: 120px; display: none;
@@ -253,7 +296,6 @@
     #views { top: 158px; flex-direction: row; flex-wrap: wrap; max-width: 94vw; gap: 5px; }
     #hud .pill:nth-child(2), #hud .pill:nth-child(4) { display: none; }
     #views button { font-size: 11.5px; min-height: 34px; padding: 4px 10px; border-radius: 999px; }
-    body.broadcast #views { display: none; }
     .pill { font-size: 11.5px; padding: 3px 9px; }
     #hud { gap: 5px; padding-inline: 8px; }
     .seg button { font-size: 12px; padding: 5px 10px; min-height: 34px; }
@@ -307,13 +349,71 @@
     #connectGrid { grid-template-columns: 1fr; max-height: 52dvh; }
   }
 
+  /* ===== Host-only pages: music + gift editing ===== */
+  #viewerStatus {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 9px;
+    font-size: 13px; font-weight: 800; color: #cfc9ee;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px; padding: 7px 12px; line-height: 1.6;
+  }
+  #viewerStatus .dot { width: 10px; height: 10px; border-radius: 50%; background: #8a84b8; flex: none; }
+  #viewerStatus.on { color: #d8ffe9; border-color: rgba(47,191,113,.55); }
+  #viewerStatus.on .dot { background: #2fbf71; box-shadow: 0 0 10px #2fbf71; }
+  .host-scroll { max-height: 46dvh; overflow-y: auto; padding-inline-end: 2px; }
+  @media (max-width: 640px) { .host-scroll { max-height: 52dvh; } }
+  .track-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .track-btn {
+    border: 1px solid rgba(255,255,255,.18); border-radius: 15px; padding: 12px 8px;
+    background: rgba(255,255,255,.06); color: #fff; font-weight: 900; font-size: 15px;
+  }
+  .track-btn small { display: block; font-size: 11.5px; font-weight: 700; color: #bdb4e6; margin-top: 3px; }
+  .track-btn.on { background: linear-gradient(130deg, #fe2c55, #7209b7); border-color: transparent; }
+  .track-btn.on small { color: #ffe3ea; }
+  .host-row { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; flex-wrap: wrap; }
+  .host-row label { font-size: 13px; font-weight: 800; color: #cfc9ee; }
+  .host-row input[type="range"] { flex: 1; min-width: 120px; accent-color: #fe2c55; height: 40px; }
+  .host-input {
+    flex: 1; min-width: 0; min-height: 42px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
+    color: #fff; padding: 8px 12px; font-size: 14.5px; font-weight: 700;
+  }
+  .host-input::placeholder { color: #9d94c9; }
+  .file-label {
+    display: block; text-align: center; border: 1.5px dashed rgba(37,244,238,.6);
+    border-radius: 15px; padding: 14px 10px; font-weight: 900; font-size: 14.5px; color: #bffbfa;
+    background: rgba(37,244,238,.06); cursor: pointer; margin-bottom: 9px; line-height: 1.6;
+  }
+  .file-label input { display: none; }
+  #songName { font-size: 13.5px; font-weight: 800; color: #ffe9a8; margin: 0 2px 9px; line-height: 1.6; }
+  .gift-edit-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px; padding: 8px 10px;
+  }
+  .gift-edit-row .fx { flex: 1; min-width: 0; }
+  .gift-edit-row .fx b { display: block; font-size: 14px; font-weight: 900; }
+  .gift-edit-row .fx small { font-size: 11.5px; font-weight: 700; color: #bdb4e6; line-height: 1.5; display: block; }
+  .gift-edit-row input {
+    width: 84px; flex: none; min-height: 40px; border-radius: 11px; text-align: center;
+    border: 1px solid rgba(255,205,64,.5); background: rgba(255,205,64,.08);
+    color: #ffd94d; font-size: 15px; font-weight: 900; padding: 6px 4px;
+  }
+  .gift-edit-row .coins-label { font-size: 11.5px; font-weight: 800; color: #bdb4e6; flex: none; }
+  .test-btn {
+    flex: none; border: 0; border-radius: 11px; padding: 8px 13px; min-height: 40px;
+    background: linear-gradient(130deg, #0e7490, #25f4ee); color: #04222b;
+    font-weight: 900; font-size: 13px;
+  }
+  .host-section-title { font-size: 15px; font-weight: 900; margin: 14px 2px 8px; color: #ffe9a8; }
+  .host-section-title:first-child { margin-top: 0; }
+
   @media (prefers-reduced-motion: reduce) {
     .live-dot { animation: none; }
     #announce.show { animation-duration: .01s; opacity: 1; }
   }
 </style>
 </head>
-<body data-aspect="full" class="panel-collapsed">
+<body data-aspect="full" class="mode-choose">
 
 <div id="stageWrap">
   <div id="stage">
@@ -325,6 +425,23 @@
     </div>
   </div>
 </div>
+
+<div id="entryChooser" role="dialog" aria-label="اختيار الدخول">
+  <div class="chooser-box">
+    <h1>شارع احلام العصر</h1>
+    <p>دخولين مختلفين: شاشة للمشاهدين تظهر في اللايف، ودخول ليك انت بس للتحكم.</p>
+    <button class="entry-btn viewer-entry" id="enterViewerBtn">
+      <b>شاشة المشاهدين</b>
+      <span>دي اللي تتعرض في اللايف — الكافيه بس، من غير أزرار ولا كلام زيادة.</span>
+    </button>
+    <button class="entry-btn" id="enterHostBtn">
+      <b>دخولك انت — صاحب البث</b>
+      <span>تشغّل الأغاني، تعدّل الهدايا والتفاصيل، وتتحكم في الكاميرا والبث. المشاهدين ما يشوفوش الشاشة دي.</span>
+    </button>
+    <p style="margin:4px 0 0;font-size:13px">افتح شاشة المشاهدين للبث، وافتح دخولك في تاب تاني على نفس المتصفح عشان تحكمك يوصلها على طول.</p>
+  </div>
+</div>
+<button id="exitCorner" aria-label="الرجوع لاختيار الدخول"></button>
 
 <header id="hud">
   <span class="pill"><span class="live-dot"></span> المشاهدين <b id="viewers">٠</b></span>
@@ -339,9 +456,9 @@
     <button data-aspect="vertical">عمودي 9:16</button>
     <button data-aspect="wide">أفقي 16:9</button>
   </div>
-  <button class="tool-btn" id="musicBtn">الموسيقى</button>
-  <button class="tool-btn" id="broadcastBtn">وضع البث</button>
-  <button class="tool-btn" id="guidesBtn" hidden>مناطق TikTok</button>
+  <button class="tool-btn" id="musicBtn">الأغاني</button>
+  <button class="tool-btn" id="broadcastBtn">شاشة المشاهدين</button>
+  <button class="tool-btn" id="guidesBtn">مناطق TikTok</button>
 </header>
 
 <div id="liveBanner" data-state="connecting" aria-live="polite">بنتصل بالموصّل الحقيقي…</div>
@@ -355,6 +472,7 @@
   <button data-view="tour">جولة الكاميرا</button>
 </nav>
 
+<div id="giftBanner" aria-live="polite"></div>
 <div id="chatFeed" aria-live="off"></div>
 <div id="announce" aria-live="polite"></div>
 <div id="toast" aria-live="polite"></div>
@@ -363,14 +481,73 @@
 
 <section id="panel">
   <div id="panelInner">
+    <div id="viewerStatus"><span class="dot"></span><span id="viewerStatusText">شاشة المشاهدين مش مفتوحة في تاب تاني لسه — افتح نفس الرابط في تاب تاني واختار «شاشة المشاهدين» عشان تحكمك يوصلها</span></div>
     <div id="tabs" role="tablist">
-      <button data-tab="connect" class="on">البث الحقيقي</button>
-      <button data-tab="store">متجر الملابس</button>
+      <button data-tab="music" class="on">الأغاني</button>
+      <button data-tab="gifts">الهدايا والتفاصيل</button>
+      <button data-tab="connect">البث</button>
+      <button data-tab="store">الملابس</button>
       <button data-tab="supporters">الداعمون</button>
-      <button id="collapseBtn" aria-label="إظهار أو طي لوحة التحكم">إظهار</button>
+      <button id="collapseBtn" aria-label="إظهار أو طي لوحة التحكم">طي اللوحة</button>
     </div>
 
-    <div class="tabpage on" id="page-connect">
+    <div class="tabpage on" id="page-music">
+      <div class="host-scroll">
+        <p class="host-section-title">أغاني الكافيه</p>
+        <div class="track-grid" id="trackGrid"></div>
+        <div class="host-row">
+          <button class="tool-btn" id="musicStopBtn">إيقاف الأغاني</button>
+          <label for="volumeRange">الصوت</label>
+          <input id="volumeRange" type="range" min="0" max="100" value="80" />
+        </div>
+        <p class="host-section-title">أغاني من جهازك</p>
+        <label class="file-label">اختار أغنية أو أكتر من جهازك
+          <input id="songFiles" type="file" accept="audio/*" multiple />
+        </label>
+        <p id="songName">لسه ما اخترتش أغنية من جهازك</p>
+        <div class="host-row">
+          <button class="primary-btn" id="songPlayBtn" disabled>تشغيل الأغنية</button>
+          <button class="tool-btn" id="songNextBtn" disabled>اللي بعدها</button>
+          <button class="tool-btn" id="songStopBtn" disabled>إيقاف</button>
+        </div>
+        <p class="store-note">الأغنية بتشتغل عندك وبتتبعت لشاشة المشاهدين لو مفتوحة في تاب تاني على نفس المتصفح.</p>
+        <p class="host-section-title">رسالة كبيرة على شاشة المشاهدين</p>
+        <div class="host-row">
+          <input id="announceInput" class="host-input" type="text" maxlength="60" placeholder="اكتب الرسالة… مثال: أهلًا بيكم في شارع احلام العصر" />
+          <button class="test-btn" id="announceBtn">اعرضها</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpage" id="page-gifts">
+      <div class="host-scroll">
+        <p class="host-section-title">تعديل الهدايا — الاسم والتأثير والسعر بالعملات</p>
+        <div id="giftEditList"></div>
+        <p class="store-note">أي تعديل بيتنفذ على طول عندك وعلى شاشة المشاهدين. زرار «تجربة» بيوريك شكل الهدية قبل اللايف.</p>
+        <p class="host-section-title">أكواد الشات — المشاهد يكتب الكود فيحصل التفاعل</p>
+        <div id="commandEditList"></div>
+        <p class="store-note">حط الأكواد دي في تعليق مثبّت في اللايف. المشاهد يقدر يكتب كمان: «ارقص» «اقعد» «قوم» «هات قهوة» «روح ترابيزة ٥» — كل واحد يتحكم في شخصيته بس، وعلى شاشة المشاهدين بيظهر نوع التفاعل بس.</p>
+        <p class="host-section-title">أوامر الحركة — «روح كذا»</p>
+        <div id="placeEditList"></div>
+        <p class="store-note">المشاهد يكتب «روح الدي جي» أو «روح الترابيزة» فشخصيته تمشي للمكان. عدّل اسم المكان والكلمات اللي بتودّي له، مفصولة بفاصلة.</p>
+        <p class="host-section-title">تفاصيل الكافيه</p>
+        <div class="host-row">
+          <label for="cafeNameInput">اسم الكافيه</label>
+          <input id="cafeNameInput" class="host-input" type="text" maxlength="34" value="شارع احلام العصر" />
+        </div>
+        <div class="host-row">
+          <label for="welcomeInput">رسالة بداية اللايف</label>
+          <input id="welcomeInput" class="host-input" type="text" maxlength="70" value="اللايف بدأ — أهلًا بيكم في شارع احلام العصر!" />
+        </div>
+        <div class="host-row">
+          <label for="vipMinutesInput">مقعد VIP يقعد كام دقيقة</label>
+          <input id="vipMinutesInput" class="host-input" type="number" min="1" max="60" value="2.5" step="0.5" style="flex:none;width:90px;text-align:center" />
+          <button class="test-btn" id="applyDetailsBtn">تطبيق التفاصيل</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpage" id="page-connect">
       <div id="connectGrid">
         <div class="connect-card">
           <div class="connect-status">
@@ -390,15 +567,15 @@
             <button id="connectBtn" class="primary-btn" disabled>إعادة الاتصال</button>
             <button id="disconnectBtn" class="tool-btn">قطع الاتصال</button>
           </div>
-          <button id="startBroadcastBtn" class="primary-btn wide">ابدأ البث — وضع عمودي 9:16</button>
+          <button id="startBroadcastBtn" class="primary-btn wide">حوّل التاب ده لشاشة المشاهدين</button>
           <p class="store-note" style="margin-top:10px">الربط بيقرأ التعليقات والهدايا باسم الحساب بس — من غير باسورد ومن غير ما تدّي أي كود لحد.</p>
         </div>
         <div class="connect-card">
           <ol class="connect-steps">
-            <li>الصفحة بتتصل بالموصّل الحقيقي لوحدها أول ما تفتح.</li>
-            <li>اطلع لايف من حساب @gamal.manga على TikTok.</li>
-            <li>الدخول والتعليقات والمتابعة والشير هيدخّلوا المشاهد باسمه، والهدايا هتتحول لأحداث ومقاعد VIP حسب مستواها.</li>
-            <li>من موبايلك: ابدأ اللايف واختار مشاركة الشاشة، وخلي الكافيه هو اللي ظاهر.</li>
+            <li>شاشة المشاهدين هي اللي تتعرض في اللايف: الكافيه بس، من غير لوحة تحكم ولا كلام زيادة.</li>
+            <li>دخولك انت يفضل في تاب تاني: أغاني وتعديل هدايا وكاميرا، والمشاهدين ما يشوفوهوش.</li>
+            <li>الاتصال بالموصّل الحقيقي بيحصل لوحده. اطلع لايف من @gamal.manga والدخول والتعليقات والهدايا هتدخل الكافيه بأسامي أصحابها.</li>
+            <li>للخروج من شاشة المشاهدين: دوس مطولًا على الركن اللي فوق شمال.</li>
           </ol>
           <div id="eventLog"><p class="empty-note">أحداث اللايف هتظهر هنا أول ما توصل…</p></div>
         </div>
@@ -416,6 +593,40 @@
   </div>
 </section>
 
+<script>
+/* Two different entries: #viewer = clean screen viewers see in the live,
+   #host = the streamer's private control entry. No hash = chooser first. */
+window.__cafeMode = "choose";
+window.__cafeSetMode = function (mode) {
+  window.__cafeMode = mode;
+  document.body.classList.remove("mode-choose", "mode-viewer", "mode-host");
+  document.body.classList.add("mode-" + mode);
+  if (mode === "viewer" || mode === "host") {
+    try { history.replaceState(null, "", "#" + mode); } catch (e) {}
+  }
+  if (window.__cafeApplyMode) window.__cafeApplyMode(mode);
+};
+(function () {
+  var h = (location.hash || "").replace("#", "").toLowerCase();
+  if (h === "viewer" || h === "مشاهدين") window.__cafeSetMode("viewer");
+  else if (h === "host" || h === "control" || h === "تحكم") window.__cafeSetMode("host");
+  document.getElementById("enterViewerBtn").addEventListener("click", function () { window.__cafeSetMode("viewer"); });
+  document.getElementById("enterHostBtn").addEventListener("click", function () { window.__cafeSetMode("host"); });
+  var cornerTimer = null;
+  var corner = document.getElementById("exitCorner");
+  corner.addEventListener("pointerdown", function () {
+    cornerTimer = setTimeout(function () { window.__cafeSetMode("choose"); }, 1200);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+    corner.addEventListener(ev, function () { clearTimeout(cornerTimer); });
+  });
+  window.addEventListener("hashchange", function () {
+    var hh = (location.hash || "").replace("#", "").toLowerCase();
+    if (hh === "viewer") window.__cafeSetMode("viewer");
+    else if (hh === "host" || hh === "control") window.__cafeSetMode("host");
+  });
+})();
+</script>
 <script>
 /* Auto-connect to the real bridge immediately on page open — no tap needed.
    Events that arrive before the 3D cafe finishes building are buffered. */
@@ -449,6 +660,62 @@ function initCafe() {
   function $(id) { return document.getElementById(id); }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  /* ===== Entry mode + editable cafe settings (host edits, viewer shows) ===== */
+  function cafeMode() { return window.__cafeMode || "choose"; }
+  function isViewer() { return cafeMode() === "viewer"; }
+  function isHost() { return cafeMode() === "host"; }
+  var SETTINGS = {
+    cafeName: "شارع احلام العصر",
+    welcome: "اللايف بدأ — أهلًا بيكم في شارع احلام العصر!",
+    vipMinutes: 2.5,
+    tiers: {
+      drink:     { label: "مشروب وكونفيتي",        min: 1 },
+      outfit:    { label: "تغيير لبس",              min: 5 },
+      table:     { label: "ترقية طاولة",            min: 30 },
+      spotlight: { label: "رقصة وسبوت لايت",        min: 100 },
+      spark:     { label: "مسدس شرار — نافورة شرار", min: 199 },
+      vip:       { label: "مقعد VIP مؤقت",          min: 299 },
+      dj:        { label: "استحواذ على الـ DJ",     min: 1000 },
+      castle:    { label: "الكافيه كله باسم الداعم", min: 5000 }
+    },
+    commands: {
+      dance:  { label: "رقص",       code: "!رقص",   on: true },
+      wave:   { label: "سلام",      code: "!سلام",  on: true },
+      clap:   { label: "تصفيق",     code: "!تصفيق", on: true },
+      spark:  { label: "شرار صغير", code: "!شرار",  on: true },
+      hearts: { label: "قلوب",      code: "!قلب",   on: true },
+      coffee: { label: "قهوة",      code: "!قهوة",  on: true },
+      spin:   { label: "لفة",       code: "!لف",    on: true },
+      jump:   { label: "نطة",       code: "!نط",    on: true },
+      sit:    { label: "جلوس",      code: "!اقعد",  on: true },
+      stand:  { label: "قيام",      code: "!قوم",   on: true },
+      order:  { label: "طلب",       code: "!هات",   on: true }
+    },
+    places: {
+      dj:    { label: "الدي جي",       aliases: "دي جي,الديجي,dj,المسرح,الشاشة", on: true },
+      vip:   { label: "منطقة VIP",     aliases: "vip,في اي بي,المقاعد الذهبية", on: true },
+      table: { label: "الترابيزة",     aliases: "ترابيزة,الترابيزة,طاولة,الطاولة,مكاني,كرسيي", on: true },
+      door:  { label: "الباب",         aliases: "باب,الباب,المدخل,الدخول", on: true },
+      shop:  { label: "محل الملابس",   aliases: "محل,المحل,ملابس,الملابس,اللبس,المتجر", on: true },
+      bar:   { label: "البار",         aliases: "بار,البار,المشروبات", on: true },
+      dance: { label: "ساحة الرقص",    aliases: "رقص,الساحة,ساحة الرقص,الممر", on: true },
+      sofa:  { label: "الكنبة",        aliases: "كنبة,الكنبة,الكنب", on: true }
+    }
+  };
+  function tierMin(tier) {
+    return SETTINGS.tiers[tier] ? SETTINGS.tiers[tier].min : 1;
+  }
+  function tierForCoins(coins) {
+    if (coins >= tierMin("castle")) return "castle";
+    if (coins >= tierMin("dj")) return "dj";
+    if (coins >= tierMin("vip")) return "vip";
+    if (coins >= tierMin("spark")) return "spark";
+    if (coins >= tierMin("spotlight")) return "spotlight";
+    if (coins >= tierMin("table")) return "table";
+    if (coins >= tierMin("outfit")) return "outfit";
+    return "drink";
+  }
 
   /* ================= Renderer / scene ================= */
   var stage = $("stage"), sceneEl = $("scene");
@@ -719,6 +986,7 @@ function initCafe() {
   });
 
   /* entrance arch + neon sign */
+  var cafeSignRedraws = [];
   (function entrance() {
     var archMat = mat(0x2a1a4d, 0.5, 0.4);
     box(0.5, 5.4, 0.5, archMat, -2.6, 2.7, 18.4);
@@ -727,20 +995,45 @@ function initCafe() {
     box(5.7, 0.09, 0.09, emissiveMat(0xfe2c55, 2.4), 0, 5.24, 18.12).castShadow = false;
     box(0.09, 5.2, 0.09, emissiveMat(0x25f4ee, 2.2), -2.32, 2.7, 18.12).castShadow = false;
     box(0.09, 5.2, 0.09, emissiveMat(0x25f4ee, 2.2), 2.32, 2.7, 18.12).castShadow = false;
-    var signTex = canvasTex(1024, 220, function (g, w, h) {
-      g.clearRect(0, 0, w, h);
-      g.textAlign = "center";
-      g.font = "900 104px Cairo, Tahoma, sans-serif";
-      g.shadowColor = "#fe2c55"; g.shadowBlur = 34;
-      g.fillStyle = "#fff";
-      g.fillText("كافيه TikTok", w / 2, 118);
-      g.shadowColor = "#25f4ee"; g.shadowBlur = 24;
-      g.font = "800 52px Cairo, Tahoma, sans-serif";
-      g.fillText("أهلًا بيك في السهرة", w / 2, 192);
-    });
-    var sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.38),
-      new THREE.MeshBasicMaterial({ map: signTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    var sign = makeCafeNameSign(7.6, 1.64, true);
     sign.position.set(0, 6.6, 18.4);
+    scene.add(sign);
+  })();
+
+  /* cafe name sign above the DJ screen — the name viewers see all live */
+  function makeCafeNameSign(planeW, planeH, withSub) {
+    var c = document.createElement("canvas");
+    c.width = 1400; c.height = 300;
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    function draw() {
+      var g = c.getContext("2d"), w = c.width, h = c.height;
+      g.clearRect(0, 0, w, h);
+      g.direction = "rtl";
+      g.textAlign = "center";
+      var name = SETTINGS.cafeName || "شارع احلام العصر";
+      var size = name.length > 22 ? 118 : name.length > 16 ? 148 : 178;
+      g.font = "900 " + size + "px Cairo, Tahoma, sans-serif";
+      g.shadowColor = "#fe2c55"; g.shadowBlur = 40;
+      g.fillStyle = "#fff";
+      g.fillText(name, w / 2, withSub ? 168 : 196);
+      if (withSub) {
+        g.shadowColor = "#25f4ee"; g.shadowBlur = 26;
+        g.font = "800 58px Cairo, Tahoma, sans-serif";
+        g.fillText("أهلًا بيك في السهرة", w / 2, 262);
+      }
+      tex.needsUpdate = true;
+    }
+    draw();
+    cafeSignRedraws.push(draw);
+    return new THREE.Mesh(new THREE.PlaneGeometry(planeW, planeH),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  }
+  function redrawCafeSigns() { cafeSignRedraws.forEach(function (d) { d(); }); }
+  (function backNameSign() {
+    var sign = makeCafeNameSign(10.4, 2.0, false);
+    sign.position.set(0, 7.72, -17.32);
     scene.add(sign);
   })();
 
@@ -993,6 +1286,37 @@ function initCafe() {
     });
   });
 
+  /* clothing shop corner (a real place viewers can walk to) */
+  (function clothingShop() {
+    var x = -12.15, z = 15.3;
+    box(1.0, 0.12, 4.6, mat(0x2a1a4d, 0.55), x, 0.06, z);
+    [-2.05, 2.05].forEach(function (dz) {
+      cyl(0.045, 0.045, 2.5, mat(0xffd94d, 0.3, 0.85), x, 1.25, z + dz, scene, 10);
+    });
+    var rail = cyl(0.04, 0.04, 4.3, mat(0xffd94d, 0.3, 0.85), x, 2.42, z, scene, 10);
+    rail.rotation.x = Math.PI / 2;
+    var shirtColors = [0xfe2c55, 0x25f4ee, 0xffd94d, 0xb5179e, 0x2fbf71, 0xff8a00, 0xf7f3ea, 0x1c2a6e];
+    shirtColors.forEach(function (c, i) {
+      var zz = z - 1.85 + i * 0.53;
+      var shirt = box(0.09, 1.05, 0.44, ownMat(c, 0.85), x, 1.82, zz);
+      shirt.rotation.z = rand(-0.04, 0.04);
+      box(0.09, 0.34, 0.62, ownMat(c, 0.85), x, 2.18, zz); /* shoulders/sleeves */
+    });
+    var shopSignTex = canvasTex(768, 190, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      g.direction = "rtl"; g.textAlign = "center";
+      g.font = "900 92px Cairo, Tahoma, sans-serif";
+      g.shadowColor = "#25f4ee"; g.shadowBlur = 30;
+      g.fillStyle = "#fff";
+      g.fillText("محل الملابس", w / 2, 122);
+    });
+    var shopSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9),
+      new THREE.MeshBasicMaterial({ map: shopSignTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    shopSign.position.set(-12.55, 3.25, z);
+    shopSign.rotation.y = Math.PI / 2;
+    scene.add(shopSign);
+  })();
+
   /* ================= People ================= */
   var SKINS = [0xf2c79b, 0xe0ac7e, 0xc98a5a, 0xa96f42, 0x8a5632, 0xffdbb8];
   var OUTFIT_COLORS = [0x1c2a6e, 0x7a0f2e, 0x0e5e63, 0x3b0764, 0x8a5a2b, 0x14532d,
@@ -1142,7 +1466,7 @@ function initCafe() {
       hair: hair, hairBack: hairBack, hijabG: hijabG, ghutraG: ghutraG, capG: capG,
       capMat: capMat, collar: collar,
       pose: "stand", mode: opts.mode || "idle", /* idle | dance | sit | walk | wave */
-      phase: rand(0, Math.PI * 2), baseY: 0, excite: 0, nameSprite: null
+      phase: rand(0, Math.PI * 2), baseY: 0, excite: 0, nameSprite: null, sparkUntil: 0, sparkGun: null, waveUntil: 0, clapUntil: 0, orderUntil: 0, jumpUntil: 0
     };
 
     person.setStyle = function (st, col) {
@@ -1213,9 +1537,16 @@ function initCafe() {
       makeChair(cx, 0, cz, Math.atan2(t.x - cx, t.z - cz), { cushion: pick([0x3b2a6e, 0x123a5e, 0x4a0d5e]) });
       regularSeats.push({
         x: cx, y: 0, z: cz, ry: Math.atan2(t.x - cx, t.z - cz),
-        inner: ti < 8, takenBy: null
+        inner: ti < 8, takenBy: null, tableNo: ti + 1, tableX: t.x, tableZ: t.z
       });
     }
+  });
+
+  tableSpots.forEach(function (t, ti) {
+    var num = nameSprite(arNum(ti + 1), true);
+    num.scale.set(0.62, 0.16, 1);
+    num.position.set(t.x, 1.42, t.z);
+    scene.add(num);
   });
 
   /* ---- waiters ---- */
@@ -1264,7 +1595,7 @@ function initCafe() {
   youRing.rotation.x = Math.PI / 2;
   youRing.position.y = 0.05;
   you.group.add(youRing);
-  var youLabel = nameSprite("أنت — صاحب البث", false);
+  var youLabel = nameSprite("صاحب الكافيه", false);
   youLabel.position.y = 2.5;
   you.group.add(youLabel);
   scene.add(you.group);
@@ -1531,13 +1862,27 @@ function initCafe() {
     animate(function (dt) { t += dt; if (t >= sec) { fn(); return true; } return false; });
   }
 
-  /* ================= Sound (synthesized, starts on first tap) ================= */
-  var audioCtx = null, musicOn = false, musicTimer = null, beatStep = 0;
+  /* ================= Sound: cafe songs + host's own song files ================= */
+  var audioCtx = null, masterGain = null, musicOn = false, musicTimer = null, beatStep = 0;
+  var currentTrack = "mahragan", musicVolume = 0.8;
   function ensureAudio() {
     if (!audioCtx) {
-      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* silent */ }
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = musicVolume;
+        masterGain.connect(audioCtx.destination);
+      } catch (e) { /* silent */ }
     }
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function audioOut() { return masterGain || (audioCtx && audioCtx.destination); }
+  function setVolume(v) {
+    musicVolume = Math.max(0, Math.min(1, v));
+    if (masterGain) masterGain.gain.value = musicVolume;
+    if (songAudio) songAudio.volume = musicVolume;
+    var range = $("volumeRange");
+    if (range) range.value = Math.round(musicVolume * 100);
   }
   function tone(freq, dur, type, vol, slideTo, when) {
     if (!audioCtx) return;
@@ -1548,7 +1893,7 @@ function initCafe() {
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
     gain.gain.setValueAtTime(vol || 0.12, t0);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(gain).connect(audioCtx.destination);
+    osc.connect(gain).connect(audioOut());
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   function noiseBurst(dur, vol, freq, when) {
@@ -1561,13 +1906,18 @@ function initCafe() {
     var src = audioCtx.createBufferSource(); src.buffer = buf;
     var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = freq || 1800;
     var gain = audioCtx.createGain(); gain.gain.value = vol || 0.08;
-    src.connect(filter).connect(gain).connect(audioCtx.destination);
+    src.connect(filter).connect(gain).connect(audioOut());
     src.start(t0);
   }
   function giftSound(kind) {
     if (!audioCtx) return;
     if (kind === "rose") { tone(880, 0.35, "sine", 0.1); tone(1174, 0.4, "sine", 0.09, null, 0.09); }
     else if (kind === "heart") { tone(659, 0.3, "triangle", 0.12); tone(880, 0.45, "triangle", 0.12, null, 0.1); }
+    else if (kind === "spark") {
+      tone(1568, 0.5, "sine", 0.06, 2349);
+      for (var ci = 0; ci < 14; ci++) noiseBurst(0.16, 0.05, 5200, ci * 0.24);
+      for (var cj = 0; cj < 8; cj++) noiseBurst(0.2, 0.035, 3400, 3.2 + cj * 0.18);
+    }
     else if (kind === "coffee") { tone(523, 0.25, "sine", 0.1); tone(784, 0.35, "sine", 0.1, null, 0.08); noiseBurst(0.25, 0.03, 3200, 0.05); }
     else if (kind === "car") { tone(392, 0.28, "square", 0.06); tone(494, 0.42, "square", 0.06, null, 0.3); tone(110, 1.4, "sawtooth", 0.05, 220); }
     else if (kind === "lion") {
@@ -1580,21 +1930,105 @@ function initCafe() {
       noiseBurst(0.5, 0.06, 900, 0.2); noiseBurst(0.5, 0.05, 1400, 0.55); noiseBurst(0.6, 0.05, 2000, 0.9);
     }
   }
-  function setMusic(on) {
-    musicOn = on;
-    $("musicBtn").classList.toggle("on", on);
+  var TRACKS = {
+    mahragan: { label: "مهرجان", sub: "إيقاع سريع وحماس", stepMs: 214,
+      bass: [110,0,110,0,130.8,0,110,0,98,0,98,0,146.8,0,130.8,0],
+      mel:  [440,0,523,0,440,0,659,0,587,0,523,0,440,0,392,0], kickExtra: [6,14] },
+    sharqi: { label: "شرقي", sub: "مقام حجاز وطبلة", stepMs: 268,
+      bass: [98,0,0,98,0,0,116.5,0,98,0,0,98,0,130.8,0,0],
+      mel:  [392,0,415,0,523,0,415,392,0,392,0,415,587,0,523,0], kickExtra: [3,10] },
+    hamas: { label: "حماسي", sub: "طاقة الـ DJ", stepMs: 227,
+      bass: [110,110,0,110,110,0,164.8,0,98,98,0,98,146.8,0,130.8,0],
+      mel:  [659,0,0,659,0,784,0,659,587,0,0,587,0,880,0,784], kickExtra: [14] },
+    hada: { label: "هادي", sub: "أجواء كافيه خفيفة", stepMs: 333,
+      bass: [130.8,0,0,0,98,0,0,0,110,0,0,0,87.3,0,0,0],
+      mel:  [523,0,0,659,0,0,587,0,523,0,0,440,0,0,392,0], kickExtra: [] }
+  };
+  function refreshMusicUI() {
+    $("musicBtn").classList.toggle("on", musicOn);
+    $("musicBtn").textContent = musicOn ? "الأغاني شغالة" : "الأغاني";
+    document.querySelectorAll("#trackGrid .track-btn").forEach(function (b) {
+      b.classList.toggle("on", musicOn && b.dataset.track === currentTrack);
+    });
+  }
+  function setMusic(on, trackId) {
+    if (trackId && TRACKS[trackId]) currentTrack = trackId;
+    musicOn = !!on;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    if (!on) return;
+    refreshMusicUI();
+    if (!musicOn) return;
+    stopSong(false);
     ensureAudio();
     if (!audioCtx) return;
-    var bassLine = [110, 110, 130.8, 98, 110, 110, 164.8, 146.8];
+    var track = TRACKS[currentTrack];
+    beatStep = 0;
     musicTimer = setInterval(function () {
-      var s = beatStep++ % 8;
-      tone(120, 0.16, "sine", 0.2, 45);                       // kick
-      if (s % 2 === 1) noiseBurst(0.05, 0.035, 7000);         // hat
-      if (s === 4) noiseBurst(0.12, 0.07, 1800);              // clap
-      tone(bassLine[s], 0.22, "triangle", 0.11);              // bass
-    }, 250);
+      var s = beatStep++ % 16;
+      if (s % 4 === 0 || track.kickExtra.indexOf(s) >= 0) tone(120, 0.16, "sine", 0.2, 45);
+      if (s % 2 === 1) noiseBurst(0.05, 0.032, 7000);
+      if (s === 4 || s === 12) noiseBurst(0.12, 0.065, 1800);
+      if (track.bass[s]) tone(track.bass[s], 0.24, "triangle", 0.11);
+      if (track.mel[s]) tone(track.mel[s], 0.26, currentTrack === "sharqi" ? "sawtooth" : "triangle",
+        currentTrack === "sharqi" ? 0.035 : 0.055);
+    }, track.stepMs);
+  }
+
+  /* host's own song files (played here, and sent to the viewer tab) */
+  var songAudio = null, songList = [], songIdx = 0, songPlaying = false;
+  function ensureSongAudio() {
+    if (!songAudio) {
+      songAudio = new Audio();
+      songAudio.volume = musicVolume;
+      songAudio.addEventListener("ended", function () {
+        if (isHost() && songList.length > 1) playSongAt(songIdx + 1, true);
+        else { songPlaying = false; refreshSongUI(); }
+      });
+    }
+    return songAudio;
+  }
+  function refreshSongUI() {
+    var has = songList.length > 0;
+    $("songPlayBtn").disabled = !has;
+    $("songNextBtn").disabled = songList.length < 2;
+    $("songStopBtn").disabled = !has;
+    $("songPlayBtn").textContent = songPlaying ? "إيقاف مؤقت" : "تشغيل الأغنية";
+    if (has) $("songName").textContent = "الأغنية: " + songList[songIdx].name +
+      (songList.length > 1 ? " (" + arNum(songIdx + 1) + " من " + arNum(songList.length) + ")" : "");
+  }
+  function playSongBlob(blob, name) {
+    setMusic(false);
+    var audio = ensureSongAudio();
+    if (audio.dataset.url) URL.revokeObjectURL(audio.dataset.url);
+    var url = URL.createObjectURL(blob);
+    audio.dataset.url = url;
+    audio.src = url;
+    audio.volume = musicVolume;
+    var p = audio.play();
+    songPlaying = true;
+    refreshSongUI();
+    if (p && p.catch) p.catch(function () {
+      songPlaying = false; refreshSongUI();
+      sendControl({ cmd: "song-blocked", name: name || "" });
+      if (isHost()) toast("المتصفح منع تشغيل الأغنية — دوس تشغيل تاني");
+    });
+    return p;
+  }
+  function playSongAt(idx, sendToViewer) {
+    if (!songList.length) return;
+    songIdx = ((idx % songList.length) + songList.length) % songList.length;
+    var item = songList[songIdx];
+    playSongBlob(item.file, item.name);
+    if (sendToViewer) {
+      try { sendControl({ cmd: "song", file: item.file, name: item.name }); }
+      catch (e) { toast("الأغنية شغالة عندك، بس ما اتبعتتش لشاشة المشاهدين"); }
+    }
+    refreshSongUI();
+  }
+  function stopSong(sendToViewer) {
+    if (songAudio) { songAudio.pause(); }
+    songPlaying = false;
+    refreshSongUI();
+    if (sendToViewer) sendControl({ cmd: "song-stop" });
   }
 
   /* ================= Supporters + screens ================= */
@@ -1637,33 +2071,15 @@ function initCafe() {
     g.fillStyle = "#ffd94d";
     g.font = "900 58px Cairo, Tahoma, sans-serif";
     g.shadowColor = "rgba(255,205,64,.7)"; g.shadowBlur = 18;
-    g.fillText("نجوم السهرة — أكبر الداعمين", w / 2, 72);
+    g.fillText(SETTINGS.cafeName, w / 2, 72);
     g.shadowBlur = 0;
-    if (!top.length) {
-      g.fillStyle = "#e9e4ff";
-      g.font = "800 44px Cairo, Tahoma, sans-serif";
-      g.fillText("علّق أو تابع واقعد باسمك جوه", w / 2, 185);
-      g.font = "700 34px Cairo, Tahoma, sans-serif";
-      g.fillStyle = "#9ff5f1";
-      g.fillText("الهدايا الكبيرة = مقعد VIP واسمك هنا", w / 2, 245);
-    } else {
-      top.forEach(function (s, i) {
-        var y = 138 + i * 52;
-        g.textAlign = "right";
-        g.fillStyle = i === 0 ? "#ffe9a8" : "#ffffff";
-        g.font = "900 40px Cairo, Tahoma, sans-serif";
-        g.fillText((i + 1) + ". " + s.name, w - 90, y);
-        g.textAlign = "left";
-        g.fillStyle = "#ffd94d";
-        g.fillText(arNum(s.total) + " عملة", 70, y);
-      });
-    }
     if (lastGiftText) {
-      g.fillStyle = "rgba(254,44,85,.92)";
-      g.fillRect(0, h - 56, w, 56);
-      g.fillStyle = "#fff"; g.textAlign = "center";
-      g.font = "900 36px Cairo, Tahoma, sans-serif";
-      g.fillText(lastGiftText, w / 2, h - 17);
+      /* only the gift type and what it does — details stay with the host */
+      g.fillStyle = "#ffffff";
+      g.font = "900 52px Cairo, Tahoma, sans-serif";
+      g.shadowColor = "rgba(254,44,85,.8)"; g.shadowBlur = 22;
+      g.fillText(lastGiftText, w / 2, 215);
+      g.shadowBlur = 0;
     }
     screenTex.needsUpdate = true;
 
@@ -1673,9 +2089,11 @@ function initCafe() {
     sgrad.addColorStop(0, "#7209b7"); sgrad.addColorStop(1, "#0e7490");
     sg.fillStyle = sgrad; sg.fillRect(0, 0, 512, 640);
     sg.textAlign = "center"; sg.fillStyle = "#fff";
-    sg.font = "900 64px Cairo, Tahoma, sans-serif";
-    sg.fillText("كافيه", 256, 130);
-    sg.fillText("TikTok", 256, 205);
+    var nameWords = (SETTINGS.cafeName || "").split(/\s+/);
+    var mid = Math.ceil(nameWords.length / 2);
+    sg.font = "900 58px Cairo, Tahoma, sans-serif";
+    sg.fillText(nameWords.slice(0, mid).join(" ") || "شارع احلام", 256, 130);
+    sg.fillText(nameWords.slice(mid).join(" ") || "العصر", 256, 205);
     sg.font = "800 38px Cairo, Tahoma, sans-serif";
     sg.fillStyle = "#ffe9a8";
     sg.fillText("سهرة الليلة لايف", 256, 285);
@@ -1686,7 +2104,7 @@ function initCafe() {
     sg.fillText(arNum(vipTaken) + " / " + arNum(16), 256, 465);
     sg.font = "700 32px Cairo, Tahoma, sans-serif";
     sg.fillStyle = "#9ff5f1";
-    sg.fillText(vipTaken >= 16 ? "المقاعد اكتملت" : "هدية ٥٠٠ توصلك هنا", 256, 540);
+    if (vipTaken >= 16) sg.fillText("المقاعد اكتملت", 256, 540);
     sideScreenTex.needsUpdate = true;
   }
 
@@ -1716,11 +2134,22 @@ function initCafe() {
 
   var toastTimer = null;
   function toast(msg) {
+    if (isViewer()) return; /* viewers see the cafe, not host messages */
     var el = $("toast");
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3400);
+  }
+  var giftBannerTimer = null, lastBannerAt = 0;
+  function showGiftBanner(text) {
+    if (Date.now() - lastBannerAt < 900 && $("giftBanner").classList.contains("show")) return;
+    lastBannerAt = Date.now();
+    var el = $("giftBanner");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(giftBannerTimer);
+    giftBannerTimer = setTimeout(function () { el.classList.remove("show"); }, 4600);
   }
   function announce(msg) {
     var el = $("announce");
@@ -1731,7 +2160,7 @@ function initCafe() {
   }
 
   /* ===== Entry & status: free entry by interacting, gifts buy status ===== */
-  var VIP_HOLD_MS = 150000; // temporary VIP seat (demo hold)
+  var VIP_HOLD_MS = SETTINGS.vipMinutes * 60000; // temporary VIP seat, host-editable
   function refreshNameSprite(entry) {
     var gold = entry.seatType === "vip";
     if (entry.person.nameSprite) entry.person.group.remove(entry.person.nameSprite);
@@ -1942,10 +2371,91 @@ function initCafe() {
     { id: "rose", name: "وردة — مشروب", cost: 1 },
     { id: "coffee", name: "قهوة — ترقية طاولة", cost: 30 },
     { id: "heart", name: "قلب — رقصة وسبوت", cost: 100 },
+    { id: "spark", name: "مسدس شرار — نافورة شرار", cost: 199, big: true },
     { id: "car", name: "سيارة — مقعد VIP", cost: 500, big: true },
     { id: "lion", name: "الأسد — استحواذ DJ", cost: 1000, big: true },
     { id: "castle", name: "القلعة — الكافيه كله", cost: 5000, big: true }
   ];
+
+  /* cold-spark gun held in the character's raised hand */
+  function ensureSparkGun(person) {
+    if (person.sparkGun) return person.sparkGun;
+    var gun = new THREE.Group();
+    gun.position.set(0, -0.56, 0.03); /* in the hand, at the end of the arm */
+    var bodyMat = ownMat(0x1b1b24, 0.38, 0.65);
+    var goldMat = ownMat(0xd4a017, 0.28, 0.9);
+    var steelMat = ownMat(0xb9c2cc, 0.3, 0.9);
+    /* body + barrel point along -Y (arm direction): up when the arm is raised */
+    box(0.1, 0.36, 0.15, bodyMat, 0, -0.2, 0, gun);
+    box(0.115, 0.07, 0.165, goldMat, 0, -0.05, 0, gun);
+    cyl(0.037, 0.05, 0.3, steelMat, 0, -0.52, 0, gun, 14);
+    var nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.16, 16), goldMat);
+    nozzle.position.set(0, -0.74, 0);
+    nozzle.rotation.x = Math.PI; /* cone tip toward -Y */
+    nozzle.castShadow = true;
+    gun.add(nozzle);
+    var tipGlow = sph(0.045, emissiveMat(0xffd94d, 2.6), 0, -0.84, 0, gun);
+    tipGlow.castShadow = false;
+    /* grip angled back into the palm + trigger guard */
+    var grip = box(0.085, 0.24, 0.11, bodyMat, 0, 0.03, -0.07, gun);
+    grip.rotation.x = 0.42;
+    var guard = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 8, 18), steelMat);
+    guard.position.set(0, -0.1, -0.085);
+    gun.add(guard);
+    /* spark-powder cartridge canister on the side */
+    cyl(0.055, 0.055, 0.26, steelMat, 0.095, -0.22, 0, gun, 12);
+    cyl(0.058, 0.058, 0.05, ownMat(0xfe2c55, 0.45), 0.095, -0.1, 0, gun, 12);
+    var tip = new THREE.Object3D();
+    tip.position.set(0, -0.86, 0);
+    gun.add(tip);
+    gun.visible = false;
+    person.armR.add(gun);
+    person.sparkGun = { group: gun, tip: tip, tipGlow: tipGlow };
+    return person.sparkGun;
+  }
+  function fireSparkGun(entry, opts) {
+    opts = opts || {};
+    var person = entry.person;
+    var gun = ensureSparkGun(person);
+    gun.group.visible = true;
+    var DURATION = opts.duration || 4.6; /* ramp up, full fountain, then taper out like the real thing */
+    var scale = opts.scale || 1;
+    person.sparkUntil = Date.now() + DURATION * 1000;
+    person.excite = Math.max(person.excite, 4.6);
+    dj.excite = Math.max(dj.excite, 3);
+    var t = 0, acc = 0;
+    var tipPos = new THREE.Vector3();
+    animate(function (dt) {
+      t += dt;
+      var intensity;
+      if (t < 0.45) intensity = t / 0.45;                    /* ignition ramp */
+      else if (t < DURATION - 1.4) intensity = 1;            /* full fountain */
+      else intensity = Math.max(0, (DURATION - t) / 1.4);    /* dies down gradually */
+      gun.tipGlow.material.emissiveIntensity = 0.4 + intensity * 2.6;
+      acc += dt * 60 * intensity * scale;
+      gun.tip.getWorldPosition(tipPos);
+      while (acc >= 1) {
+        acc -= 1;
+        burst(tipPos.x, tipPos.y, tipPos.z, 7,
+          [0xffd94d, 0xfff3bf, 0xff9a3d, 0xffffff],
+          0.42 * (0.5 + intensity * 0.7) * scale, 6.4 * (0.55 + intensity * 0.55) * (0.65 + scale * 0.35),
+          1.35, 5.4);
+      }
+      giftLight.position.set(tipPos.x, tipPos.y + 1.2, tipPos.z);
+      giftLight.color.setHex(0xffc978);
+      giftLight.intensity = Math.max(giftLight.intensity, 26 + intensity * 74 + Math.random() * 26 * intensity);
+      if (t >= DURATION) {
+        gun.group.visible = false;
+        gun.tipGlow.material.emissiveIntensity = 0.4;
+        /* last wisps of smoke as it goes out */
+        spawnFloaters(steamTex, 10,
+          { x0: tipPos.x - 0.25, x1: tipPos.x + 0.25, y0: tipPos.y, y1: tipPos.y + 0.4, z0: tipPos.z - 0.25, z1: tipPos.z + 0.25 },
+          0.55, 0.5, 2.4);
+        return true;
+      }
+      return false;
+    });
+  }
 
   var carBusy = false, lionBusy = false, castleBusy = false, cupBusy = false;
   function giftEvent(kind, entry) {
@@ -1961,6 +2471,8 @@ function initCafe() {
       spawnFloaters(heartTex2, 16, { x0: -5, x1: 5, y0: 1.4, y1: 2.4, z0: -8, z1: 4 }, 1.35, 0.34, 3.2);
       burst(pos.x, pos.y + 1.9, pos.z, 36, [0xfe2c55, 0xff7aa8, 0xffffff], 1.5, 2.4, 1.3, 2.2);
       giftLight.color.setHex(0xfe2c55); giftLight.intensity = 70;
+    } else if (kind === "spark") {
+      fireSparkGun(entry);
     } else if (kind === "coffee") {
       if (!cupBusy) {
         cupBusy = true;
@@ -2083,9 +2595,8 @@ function initCafe() {
   var comboName = "", comboCount = 0, comboUntil = 0;
   var lastGiftAt = Date.now();
   var takeoverUntil = 0, takeoverName = "";
-  var TIER_FLOOR = { drink: 1, outfit: 30, table: 30, spotlight: 100, vip: 299, dj: 1000, castle: 5000 };
   function tierAction(gift, entry) {
-    var eff = gift.tier && TIER_FLOOR[gift.tier] ? TIER_FLOOR[gift.tier] : gift.cost;
+    var eff = gift.cost; /* host-edited thresholds decide the effect */
     if (gift.tier === "outfit") {
       var newColor = pick([0xfe2c55, 0x25f4ee, 0xffd94d, 0xb5179e, 0x2fbf71, 0xff8a00]);
       entry.person.torsoMat.color.setHex(newColor);
@@ -2095,7 +2606,7 @@ function initCafe() {
       toast(entry.name + " غيّر لبسه بهدية — طقم جديد على طول");
       return;
     }
-    if (eff >= 5000) {
+    if (eff >= tierMin("castle")) {
       upgradeToVip(entry);
       entry.person.torsoMat.color.setHex(0xd4a017);
       entry.person.robeMat.color.setHex(0xd4a017);
@@ -2103,7 +2614,7 @@ function initCafe() {
       takeoverName = entry.name;
       announce("الكافيه كله باسم " + entry.name + "!");
       people.forEach(function (p) { p.excite = Math.max(p.excite, 4); });
-    } else if (eff >= 1000) {
+    } else if (eff >= tierMin("dj")) {
       upgradeToVip(entry);
       entry.person.torsoMat.color.setHex(0xd4a017);
       entry.person.robeMat.color.setHex(0xd4a017);
@@ -2113,13 +2624,16 @@ function initCafe() {
       djName.position.set(0, 3.6, -13.4);
       scene.add(djName);
       delay(7, function () { scene.remove(djName); });
-    } else if (eff >= 299) {
+    } else if (eff >= tierMin("vip")) {
       if (upgradeToVip(entry))
         toast(entry.name + " خد مقعد VIP مؤقت — المكانة بتتشري بالهدايا");
-    } else if (eff >= 100) {
+    } else if (eff >= tierMin("spark")) {
+      people.forEach(function (p) { p.excite = Math.max(p.excite, 2.6); });
+      toast(entry.name + " مسك مسدس الشرار ورفع إيده — نافورة شرار!");
+    } else if (eff >= tierMin("spotlight")) {
       danceSpotlight(entry);
       toast(entry.name + " نزل يرقص في السبوت لايت");
-    } else if (eff >= 30) {
+    } else if (eff >= tierMin("table")) {
       upgradeTable(entry);
       toast(entry.name + " اترقى لطاولة أحسن قريبة من السهرة");
     } else {
@@ -2148,7 +2662,11 @@ function initCafe() {
     else { comboName = name; comboCount = 1; }
     comboUntil = now + 6000;
 
-    lastGiftText = name + " بعت " + gift.name + " — " + arNum(gift.cost) + " عملة";
+    /* viewers see only the gift type and what it does */
+    var effectLabel = gift.tier && SETTINGS.tiers[gift.tier] ? SETTINGS.tiers[gift.tier].label : "";
+    lastGiftText = effectLabel && gift.name.indexOf(effectLabel.split(" — ")[0]) < 0
+      ? gift.name + " — " + effectLabel : (effectLabel || gift.name);
+    showGiftBanner(lastGiftText);
     drawScreens();
     updateHUD();
     renderSupporterList();
@@ -2192,6 +2710,301 @@ function initCafe() {
     tone(659, 0.3, "triangle", 0.09); tone(880, 0.4, "triangle", 0.09, null, 0.09);
     updateHUD(); renderSupporterList(); drawScreens();
   }
+  /* ===== Chat commands + movement commands ("روح كذا") ===== */
+  function normChat(t) {
+    return String(t || "").toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/\s+/g, " ").trim();
+  }
+  var commandCooldowns = {};
+  var VERB_ALIASES = {
+    dance: ["ارقص", "رقص", "dance"], wave: ["سلام", "اهلا", "هاي", "hi"],
+    clap: ["صقف", "تصفيق", "clap"], spark: ["شرار", "spark"],
+    hearts: ["قلب", "قلوب", "heart"], coffee: ["قهوة", "coffee"],
+    spin: ["لف", "دور", "spin"], jump: ["نط", "اقفز", "jump"],
+    sit: ["اقعد", "اجلس", "sit"], stand: ["قوم", "اقف", "وقف", "stand"],
+    order: ["هات", "اطلب", "order"]
+  };
+  var ORDER_ITEMS = [
+    { id: "coffee", label: "طلب قهوة", words: ["قهوة", "قهوه", "coffee"], color: 0xffffff },
+    { id: "tea", label: "طلب شاي", words: ["شاي", "tea"], color: 0xffb45e },
+    { id: "juice", label: "طلب عصير", words: ["عصير", "مانجا", "برتقال", "juice"], color: 0xff8a00 },
+    { id: "soda", label: "طلب حاجة ساقعة", words: ["كولا", "بيبسي", "ساقعة", "ساقع", "soda"], color: 0xfe2c55 },
+    { id: "water", label: "طلب مياه", words: ["مياه", "ميه", "ماء", "water"], color: 0x25f4ee },
+    { id: "cake", label: "طلب كيك", words: ["كيك", "كيكة", "حلويات", "cake"], color: 0xff7aa8 },
+    { id: "icecream", label: "طلب آيس كريم", words: ["ايس كريم", "ايسكريم", "بوظة", "ice cream"], color: 0xb5179e }
+  ];
+  function orderItemFor(entry, item) {
+    var person = entry.person;
+    person.orderUntil = Date.now() + 5200;
+    person.excite = Math.max(person.excite, 2.2);
+    var g = new THREE.Group();
+    if (item.id === "cake") {
+      box(0.34, 0.16, 0.3, ownMat(0xfff3bf, 0.7), 0, 0, 0, g);
+      box(0.36, 0.06, 0.32, ownMat(item.color, 0.6), 0, 0.11, 0, g);
+      sph(0.055, ownMat(0xc9184a, 0.4), 0, 0.19, 0, g);
+    } else {
+      cyl(0.11, 0.085, 0.24, ownMat(item.color, 0.35), 0, 0, 0, g, 16);
+      cyl(0.105, 0.105, 0.035, ownMat(0x4a2c14, 0.4), 0, 0.13, 0, g, 16);
+      var straw = cyl(0.016, 0.016, 0.3, ownMat(0xfe2c55, 0.5), 0.05, 0.22, 0, g, 8);
+      straw.rotation.z = -0.28;
+    }
+    g.position.set(0.42, 1.32, 0.34);
+    person.group.add(g);
+    var pos = person.group.position;
+    burst(pos.x, pos.y + 1.7, pos.z, 30, [item.color, 0xffd94d, 0xffffff], 1.3, 2.0, 1.2, 2.6);
+    spawnFloaters(steamTex, 7, { x0: pos.x - 0.35, x1: pos.x + 0.35, y0: pos.y + 1.45, y1: pos.y + 1.8, z0: pos.z - 0.35, z1: pos.z + 0.35 }, 0.65, 0.42, 2.2);
+    tone(784, 0.28, "triangle", 0.09); tone(1046, 0.36, "triangle", 0.09, null, 0.1);
+    delay(6.5, function () { person.group.remove(g); });
+  }
+  function entryForChatUser(user) {
+    var entry = supporters.get(user);
+    if (!entry) entry = seatFreeViewer("comment", user, true);
+    return entry;
+  }
+  function runChatCommand(action, user) {
+    var cmd = SETTINGS.commands[action];
+    if (!cmd || !cmd.on) return false;
+    var key = user + "|" + action;
+    if (Date.now() - (commandCooldowns[key] || 0) < 8000) return false;
+    if (Date.now() - (commandCooldowns[user + "|*"] || 0) < 2200) return false;
+    commandCooldowns[user + "|*"] = Date.now();
+    var entry = entryForChatUser(user);
+    if (!entry) return false;
+    commandCooldowns[key] = Date.now();
+    var person = entry.person, pos = person.group.position;
+    showGiftBanner(cmd.label); /* viewers see only the interaction type */
+    if (action === "dance") {
+      person.excite = Math.max(person.excite, 4.5);
+      spawnFloaters(heartTex2, 12, { x0: pos.x - 1.4, x1: pos.x + 1.4, y0: pos.y + 1.2, y1: pos.y + 2, z0: pos.z - 1, z1: pos.z + 1 }, 1.25, 0.38, 3.2);
+      tone(659, 0.3, "triangle", 0.09); tone(880, 0.4, "triangle", 0.09, null, 0.1);
+    } else if (action === "wave") {
+      person.waveUntil = Date.now() + 2800;
+      person.excite = Math.max(person.excite, 2);
+      tone(784, 0.3, "sine", 0.09); tone(1046, 0.35, "sine", 0.08, null, 0.12);
+    } else if (action === "clap") {
+      person.clapUntil = Date.now() + 3000;
+      burst(pos.x, pos.y + 1.9, pos.z, 36, [0xffd94d, 0x25f4ee, 0xffffff], 1.5, 2.3, 1.3, 2.8);
+      for (var ci = 0; ci < 6; ci++) noiseBurst(0.09, 0.07, 1800, ci * 0.28);
+    } else if (action === "spark") {
+      fireSparkGun(entry, { duration: 2.1, scale: 0.42 });
+      for (var si = 0; si < 6; si++) noiseBurst(0.14, 0.04, 5200, si * 0.22);
+    } else if (action === "hearts") {
+      spawnFloaters(heartTex, 18, { x0: pos.x - 1.8, x1: pos.x + 1.8, y0: pos.y + 1.1, y1: pos.y + 2.1, z0: pos.z - 1.2, z1: pos.z + 1.2 }, 1.3, 0.42, 3.4);
+      person.excite = Math.max(person.excite, 2.4);
+    } else if (action === "spin") {
+      var startRot = person.group.rotation.y, spinT = 0;
+      animate(function (dt) {
+        spinT += dt;
+        var k = Math.min(1, spinT / 0.95);
+        person.group.rotation.y = startRot + k * Math.PI * 2;
+        return k >= 1;
+      });
+      burst(pos.x, pos.y + 1.6, pos.z, 34, [0x25f4ee, 0xb5179e, 0xffd94d], 1.6, 2.2, 1.2, 2.6);
+    } else if (action === "jump") {
+      person.jumpUntil = Date.now() + 2100;
+      person.excite = Math.max(person.excite, 3);
+    } else if (action === "sit") {
+      if (entry.seat && !entry.walking) {
+        var seatPos = entry.seat;
+        if (Math.hypot(pos.x - seatPos.x, pos.z - seatPos.z) > 0.4)
+          walkPerson(entry, routeTo(entry, seatPos, entry.seatType === "vip"), function () { sitEntry(entry); });
+        else sitEntry(entry);
+      }
+    } else if (action === "stand") {
+      if (person.mode === "sit") {
+        person.setPose("stand");
+        person.mode = "idle";
+        person.group.position.x += Math.sin(person.group.rotation.y) * 0.55;
+        person.group.position.z += Math.cos(person.group.rotation.y) * 0.55;
+        person.group.position.y = entry.seatType === "vip" ? 0.36 : 0;
+      }
+      person.waveUntil = Date.now() + 1600;
+    } else if (action === "order") {
+      orderItemFor(entry, ORDER_ITEMS[0]);
+    } else if (action === "coffee") {
+      burst(pos.x, pos.y + 1.6, pos.z, 34, [0xffb45e, 0xffffff, 0xffd94d], 1.3, 2.0, 1.2, 2.6);
+      spawnFloaters(steamTex, 8, { x0: pos.x - 0.4, x1: pos.x + 0.4, y0: pos.y + 1.3, y1: pos.y + 1.7, z0: pos.z - 0.4, z1: pos.z + 0.4 }, 0.7, 0.45, 2.4);
+      tone(523, 0.25, "sine", 0.09); tone(784, 0.35, "sine", 0.09, null, 0.08);
+    }
+    return true;
+  }
+  function matchChatCommand(text) {
+    var t = normChat(text);
+    if (SETTINGS.commands.order.on && /^(هات|هاتي|اطلب|عايز|عاوز|جيب|جبلي)\s+/.test(t)) return "order";
+    var actions = Object.keys(SETTINGS.commands);
+    for (var i = 0; i < actions.length; i++) {
+      var cmd = SETTINGS.commands[actions[i]];
+      if (!cmd.on) continue;
+      var code = normChat(cmd.code);
+      var bare = code.replace(/^!/, "");
+      if (t === code || t === bare || t.indexOf(code + " ") === 0) return actions[i];
+      var verbs = VERB_ALIASES[actions[i]] || [];
+      for (var v = 0; v < verbs.length; v++)
+        if (t === normChat(verbs[v])) return actions[i];
+    }
+    return null;
+  }
+
+  var PLACE_POS = {
+    dj:    { x: 2.9, z: -11.1, ry: Math.PI, mode: "dance" },
+    vip:   { x: 0, z: -4.55, ry: Math.PI, mode: "dance" },
+    table: null, /* own seat */
+    door:  { x: 0, z: 16.6, ry: 0, mode: "idle" },
+    shop:  { x: -10.3, z: 15.3, ry: -Math.PI / 2, mode: "idle" },
+    bar:   { x: 10.55, z: -8.5, ry: Math.PI / 2, mode: "idle" },
+    dance: { x: 0, z: -3.1, ry: 0, mode: "dance" },
+    sofa:  { x: -10.85, z: -6, ry: -Math.PI / 2, mode: "idle" }
+  };
+  function moveEntryToPlace(entry, placeId) {
+    var place = SETTINGS.places[placeId];
+    if (!entry || !place || !place.on) return false;
+    if (entry.walking || entry.dancing) {
+      entry.pendingMove = placeId;
+      delay(0.9, function () {
+        if (entry.pendingMove === placeId) { entry.pendingMove = null; moveEntryToPlace(entry, placeId); }
+      });
+      return true;
+    }
+    showGiftBanner(place.label); /* viewers see only where they went */
+    if (placeId === "table") {
+      if (!entry.seat) {
+        var seat = bestRegularSeat(false);
+        if (seat) { entry.seat = seat; entry.seatType = "regular"; seat.takenBy = entry; refreshNameSprite(entry); }
+      }
+      if (entry.seat) {
+        walkPerson(entry, routeTo(entry, entry.seat, entry.seatType === "vip"), function () { sitEntry(entry); });
+        return true;
+      }
+    }
+    var target = PLACE_POS[placeId];
+    if (!target) return false;
+    var dest = { x: target.x + rand(-0.5, 0.5), y: 0, z: target.z + rand(-0.35, 0.35) };
+    walkPerson(entry, routeTo(entry, dest, false), function () {
+      entry.person.group.rotation.y = target.ry;
+      entry.person.mode = target.mode;
+      entry.person.excite = Math.max(entry.person.excite, 2.6);
+      if (placeId === "door" || placeId === "shop") entry.person.waveUntil = Date.now() + 2400;
+      var pos = entry.person.group.position;
+      burst(pos.x, pos.y + 1.8, pos.z, 30, [0x25f4ee, 0xffd94d, 0xffffff], 1.4, 2.0, 1.2, 2.8);
+    });
+    return true;
+  }
+  function matchMoveCommand(text) {
+    var t = normChat(text).replace(/^!/, "");
+    var m = t.match(/^(روح|روحي|امشي|اذهب|go)\s+(?:ل|الى|علي|على)?\s*(.+)$/);
+    if (!m) return null;
+    var where = m[2].replace(/^(ل|الى|علي|على)\s+/, "").trim();
+    var latinDigits = where.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+    var tableMatch = latinDigits.match(/(?:ترابيزه|ترابيزة|طاوله|طاولة|table)\s*(?:رقم\s*)?(\d{1,2})/);
+    if (tableMatch) {
+      var no = parseInt(tableMatch[1], 10);
+      if (no >= 1 && no <= tableSpots.length) return { place: "tableNo", no: no };
+    }
+    var whereForms = [where, where.replace(/^لل/, "ال"), where.replace(/^ل/, "")];
+    var ids = Object.keys(SETTINGS.places);
+    for (var i = 0; i < ids.length; i++) {
+      var place = SETTINGS.places[ids[i]];
+      if (!place.on) continue;
+      var words = [place.label].concat(String(place.aliases || "").split(","));
+      for (var j = 0; j < words.length; j++) {
+        var w = normChat(words[j]);
+        for (var f = 0; f < whereForms.length; f++) {
+          var wf = whereForms[f];
+          if (w && (wf === w || wf.indexOf(w) === 0 || (" " + wf + " ").indexOf(" " + w + " ") >= 0))
+            return ids[i];
+        }
+      }
+    }
+    return null;
+  }
+  function moveEntryToTableNo(entry, no) {
+    if (!entry) return false;
+    if (entry.walking || entry.dancing) {
+      entry.pendingTableNo = no;
+      delay(0.9, function () {
+        if (entry.pendingTableNo === no) { entry.pendingTableNo = null; moveEntryToTableNo(entry, no); }
+      });
+      return true;
+    }
+    var seat = null;
+    if (entry.seat && entry.seat.tableNo === no) seat = entry.seat;
+    else seat = regularSeats.find(function (x) { return x.tableNo === no && !x.takenBy; });
+    if (!seat) {
+      showGiftBanner("ترابيزة " + arNum(no) + " مليانة");
+      toast("ترابيزة " + arNum(no) + " مليانة دلوقتي");
+      return false;
+    }
+    if (entry.seat !== seat) {
+      freeSeatOf(entry);
+      entry.seat = seat;
+      entry.seatType = "regular";
+      seat.takenBy = entry;
+      refreshNameSprite(entry);
+    }
+    showGiftBanner("ترابيزة " + arNum(no));
+    walkPerson(entry, routeTo(entry, seat, false), function () {
+      sitEntry(entry);
+      var pos = entry.person.group.position;
+      burst(pos.x, pos.y + 1.7, pos.z, 36, [0xffd94d, 0x25f4ee, 0xffffff], 1.5, 2.1, 1.2, 2.8);
+    });
+    updateHUD(); renderSupporterList();
+    return true;
+  }
+  function handleChatText(user, text) {
+    /* order: هات قهوة / عايز عصير */
+    var tNorm = normChat(text);
+    var orderMatch = tNorm.match(/^(هات|هاتي|اطلب|عايز|عاوز|جيب|جبلي)\s+(.+)$/);
+    if (orderMatch && SETTINGS.commands.order.on) {
+      if (Date.now() - (commandCooldowns[user + "|order"] || 0) < 10000) return false;
+      var entry0 = entryForChatUser(user);
+      if (!entry0) return false;
+      var item = ORDER_ITEMS[0];
+      for (var oi = 0; oi < ORDER_ITEMS.length; oi++) {
+        var words = ORDER_ITEMS[oi].words;
+        var hit = false;
+        for (var ow = 0; ow < words.length; ow++)
+          if (orderMatch[2].indexOf(normChat(words[ow])) >= 0) hit = true;
+        if (hit) { item = ORDER_ITEMS[oi]; break; }
+      }
+      commandCooldowns[user + "|order"] = Date.now();
+      commandCooldowns[user + "|*"] = Date.now();
+      showGiftBanner(item.label);
+      orderItemFor(entry0, item);
+      logEvent(user + " طلب: " + item.label);
+      return true;
+    }
+    var action = matchChatCommand(text);
+    if (action) {
+      if (runChatCommand(action, user)) {
+        logEvent(user + " كتب كود: " + SETTINGS.commands[action].label);
+        return true;
+      }
+      return false;
+    }
+    var placeId = matchMoveCommand(text);
+    if (placeId) {
+      if (Date.now() - (commandCooldowns[user + "|move"] || 0) < 6000) return false;
+      var entry = entryForChatUser(user);
+      if (!entry) return false;
+      commandCooldowns[user + "|move"] = Date.now();
+      if (typeof placeId === "object" && placeId.place === "tableNo") {
+        if (moveEntryToTableNo(entry, placeId.no)) {
+          logEvent(user + " راح ترابيزة " + arNum(placeId.no));
+          return true;
+        }
+        return false;
+      }
+      if (moveEntryToPlace(entry, placeId)) {
+        logEvent(user + " راح: " + SETTINGS.places[placeId].label);
+        toast(user + " راح " + SETTINGS.places[placeId].label);
+        return true;
+      }
+    }
+    return false;
+  }
+
   document.querySelectorAll("[data-interact]").forEach(function (btn) {
     btn.addEventListener("click", function () { freeEntry(btn.dataset.interact); });
   });
@@ -2235,6 +3048,7 @@ function initCafe() {
   var viewers = 0;
   var chatFeed = $("chatFeed");
   function chatMessage(name, text, isGift) {
+    if (isViewer()) return; /* TikTok already shows chat to viewers */
     var div = document.createElement("div");
     div.className = "chat-msg" + (isGift ? " gift-msg" : "");
     var b = document.createElement("b");
@@ -2265,7 +3079,7 @@ function initCafe() {
   var BRIDGE_URL = "https://tiktok-cafe-bridge-production.up.railway.app/events";
   var TIER_GIFT = {
     drink: "rose", outfit: "coffee", table: "coffee", spotlight: "heart",
-    vip: "car", dj: "lion", castle: "castle"
+    spark: "spark", vip: "car", dj: "lion", castle: "castle"
   };
   var live = {
     es: null, want: false, bridgeUp: false, liveOn: false, account: "gamal.manga",
@@ -2372,7 +3186,7 @@ function initCafe() {
         logEvent("اللايف بدأ — الأحداث الحقيقية وصلت");
         chatMessage("النظام", "اللايف بدأ — أهلًا بكل اللي داخلين الكافيه", false);
         toast("اللايف الحقيقي شغال — أي تعليق أو هدية هتظهر في الكافيه على طول");
-        announce("اللايف بدأ — أهلًا بيكم في الكافيه!");
+        announce(SETTINGS.welcome);
       }
       return;
     }
@@ -2385,6 +3199,7 @@ function initCafe() {
       toast("اللايف خلص — الموصّل مستني اللايف الجاي");
       return;
     }
+    if (type === "admin") { if (window.__cafeControlMsg && d.msg) window.__cafeControlMsg({ data: d.msg }); return; }
     if (type === "status") { bridgeWaiting(""); return; }
     if (type === "join") {
       var isNewJoin = !supporters.has(user);
@@ -2400,7 +3215,7 @@ function initCafe() {
       var text = (d.text || d.comment || d.message || "").toString().slice(0, 90);
       if (text) {
         chatMessage(user, text, false);
-        seatFreeViewer("comment", user, true);
+        if (!handleChatText(user, text)) seatFreeViewer("comment", user, true);
       } else {
         seatFreeViewer("comment", user, false);
       }
@@ -2425,9 +3240,7 @@ function initCafe() {
       var nowMs = Date.now();
       if (key === live.lastGiftKey && nowMs - live.lastGiftAt < 700) return;
       live.lastGiftKey = key; live.lastGiftAt = nowMs;
-      var tier = TIER_GIFT[d.tier] ? d.tier :
-        coins >= 5000 ? "castle" : coins >= 1000 ? "dj" : coins >= 299 ? "vip" :
-        coins >= 100 ? "spotlight" : coins >= 30 ? "table" : "drink";
+      var tier = tierForCoins(coins); /* host-edited gift thresholds */
       var base = GIFTS.filter(function (g) { return g.id === TIER_GIFT[tier]; })[0] || GIFTS[0];
       sendGift({
         id: base.id, tier: tier,
@@ -2604,10 +3417,7 @@ function initCafe() {
   $("disconnectBtn").addEventListener("click", disconnectLive);
   $("startBroadcastBtn").addEventListener("click", function () {
     ensureAudio();
-    document.querySelector('#tabs button[data-tab="connect"]').click();
-    document.querySelector('#aspectSeg button[data-aspect="vertical"]').click();
-    if (!document.body.classList.contains("broadcast")) $("broadcastBtn").click();
-    toast("وضع البث العمودي جاهز — اعرض الشاشة دي في OBS أو LIVE Studio واطلع لايف");
+    window.__cafeSetMode("viewer");
   });
 
   /* ================= Clothing store ================= */
@@ -2648,6 +3458,14 @@ function initCafe() {
       wallet -= o.price;
       ownedOutfits[o.id] = true;
     }
+    applyOutfitById(o.id);
+    sendControl({ cmd: "outfit", id: o.id });
+    toast("لبست " + o.name + " — شكلك جاهز للبث");
+    renderStore();
+  }
+  function applyOutfitById(id) {
+    var o = OUTFITS.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
     wornOutfit = o.id;
     you.setStyle(o.style, o.color);
     if (o.leg != null) you.legMat.color.setHex(o.leg);
@@ -2655,15 +3473,395 @@ function initCafe() {
     you.excite = 2.4;
     burst(you.group.position.x, 1.9, you.group.position.z, 55, [0x25f4ee, 0xffd94d, 0xfe2c55], 2, 2.8, 1.4, 2.8);
     tone(784, 0.3, "triangle", 0.1); tone(1046, 0.4, "triangle", 0.1, null, 0.1);
-    toast("لبست " + o.name + " — شكلك جاهز للبث");
     renderStore();
   }
   renderStore();
 
+  /* ================= Host <-> viewer control (same browser, two tabs) =================
+     The host entry sends music, gift edits, camera and announcements to the
+     viewer entry. Both entries also receive the real TikTok events directly. */
+  var controlChannel = null;
+  try { controlChannel = new BroadcastChannel("sharea-ahlam-alaasr-cafe"); } catch (e) { controlChannel = null; }
+  var lastViewerAt = 0, viewerWasConnected = false;
+  function sendControl(msg) {
+    if (controlChannel) { try { controlChannel.postMessage(msg); } catch (e) {} }
+    if (msg && msg.cmd !== "song" && msg.cmd !== "viewer-alive") {
+      try { fetch("https://tiktok-cafe-bridge-production.up.railway.app/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(msg) }).catch(function(){}); } catch (e) {}
+    }
+  }
+  function applySettings(next) {
+    if (!next) return;
+    if (next.cafeName) SETTINGS.cafeName = String(next.cafeName).slice(0, 34);
+    if (next.welcome) SETTINGS.welcome = String(next.welcome).slice(0, 70);
+    if (next.vipMinutes > 0) {
+      SETTINGS.vipMinutes = Math.min(60, +next.vipMinutes);
+      VIP_HOLD_MS = SETTINGS.vipMinutes * 60000;
+    }
+    if (next.tiers) {
+      Object.keys(SETTINGS.tiers).forEach(function (tier) {
+        var t = next.tiers[tier];
+        if (t && +t.min >= 1) SETTINGS.tiers[tier].min = Math.round(+t.min);
+        if (t && t.label) SETTINGS.tiers[tier].label = String(t.label).slice(0, 48);
+      });
+    }
+    if (next.commands) {
+      Object.keys(SETTINGS.commands).forEach(function (id) {
+        var c = next.commands[id];
+        if (!c) return;
+        if (c.code) SETTINGS.commands[id].code = String(c.code).slice(0, 24);
+        if (c.label) SETTINGS.commands[id].label = String(c.label).slice(0, 32);
+        if (typeof c.on === "boolean") SETTINGS.commands[id].on = c.on;
+      });
+    }
+    if (next.places) {
+      Object.keys(SETTINGS.places).forEach(function (id) {
+        var pl = next.places[id];
+        if (!pl) return;
+        if (pl.label) SETTINGS.places[id].label = String(pl.label).slice(0, 32);
+        if (pl.aliases != null) SETTINGS.places[id].aliases = String(pl.aliases).slice(0, 140);
+        if (typeof pl.on === "boolean") SETTINGS.places[id].on = pl.on;
+      });
+    }
+    redrawCafeSigns();
+    drawScreens();
+    if (isHost()) {
+      $("cafeNameInput").value = SETTINGS.cafeName;
+      $("welcomeInput").value = SETTINGS.welcome;
+      $("vipMinutesInput").value = SETTINGS.vipMinutes;
+      renderGiftEditor();
+      renderCommandEditor();
+      renderPlaceEditor();
+    }
+  }
+  function sendSettings() { sendControl({ cmd: "settings", settings: SETTINGS }); }
+  function updateViewerStatus() {
+    var on = Date.now() - lastViewerAt < 8000;
+    var box = $("viewerStatus");
+    if (!box) return;
+    box.classList.toggle("on", on);
+    $("viewerStatusText").textContent = on
+      ? "شاشة المشاهدين متصلة — تحكمك في الأغاني والهدايا والكاميرا بيوصلها على طول"
+      : "شاشة المشاهدين مش مفتوحة في تاب تاني لسه — افتح نفس الرابط في تاب تاني على نفس المتصفح واختار «شاشة المشاهدين» عشان تحكمك يوصلها";
+    if (on && !viewerWasConnected && isHost()) {
+      sendSettings();
+      sendControl({ cmd: "music", on: musicOn, track: currentTrack });
+      sendControl({ cmd: "volume", value: musicVolume });
+    }
+    viewerWasConnected = on;
+  }
+  setInterval(updateViewerStatus, 3000);
+  function announceViewerAlive() {
+    if (isViewer()) sendControl({ cmd: "viewer-alive" });
+  }
+  setInterval(announceViewerAlive, 3000);
+
+  function testGift(tier) {
+    var base = GIFTS.filter(function (g) { return g.id === TIER_GIFT[tier]; })[0] || GIFTS[0];
+    sendGift({ id: base.id, tier: tier, name: SETTINGS.tiers[tier].label, cost: tierMin(tier) }, "تجربة");
+  }
+
+  function handleControlMsg(ev) {
+      var m = ev.data || {};
+      if (m.cmd === "viewer-alive") {
+        if (isHost()) { lastViewerAt = Date.now(); updateViewerStatus(); }
+        return;
+      }
+      if (m.cmd === "host-hello") { announceViewerAlive(); return; }
+      if (m.cmd === "song-blocked" || m.cmd === "audio-blocked") {
+        if (isHost()) toast("الصوت واقف على شاشة المشاهدين — دوس عليها دوسة واحدة عشان يشتغل");
+        return;
+      }
+      if (!isViewer()) return;
+      if (m.cmd === "settings") applySettings(m.settings);
+      else if (m.cmd === "music") {
+        setMusic(!!m.on, m.track);
+        if (m.on) setTimeout(function () {
+          if (audioCtx && audioCtx.state !== "running") sendControl({ cmd: "audio-blocked" });
+        }, 450);
+      }
+      else if (m.cmd === "volume") setVolume(+m.value);
+      else if (m.cmd === "song" && m.file) playSongBlob(m.file, m.name);
+      else if (m.cmd === "song-pause") { if (songAudio) songAudio.pause(); songPlaying = false; }
+      else if (m.cmd === "song-resume") {
+        if (songAudio) { var p = songAudio.play(); if (p && p.catch) p.catch(function () { sendControl({ cmd: "song-blocked" }); }); }
+        songPlaying = true;
+      }
+      else if (m.cmd === "song-stop") stopSong(false);
+      else if (m.cmd === "announce" && m.text) announce(String(m.text).slice(0, 60));
+      else if (m.cmd === "view" && m.name) goView(m.name);
+      else if (m.cmd === "tour") { tourOn = !!m.on; tourT = 0; }
+      else if (m.cmd === "aspect" && m.value) setAspect(m.value, false);
+      else if (m.cmd === "test-gift" && SETTINGS.tiers[m.tier]) testGift(m.tier);
+      else if (m.cmd === "outfit" && m.id) applyOutfitById(m.id);
+      else if (m.cmd === "chat-command" && SETTINGS.commands[m.action]) runChatCommand(m.action, m.user || "تجربة");
+      else if (m.cmd === "move" && SETTINGS.places[m.place]) {
+        var moveEntry = entryForChatUser(m.user || "تجربة");
+        if (moveEntry) moveEntryToPlace(moveEntry, m.place);
+      }
+  }
+  window.__cafeControlMsg = handleControlMsg;
+  if (controlChannel) controlChannel.onmessage = handleControlMsg;
+
+  /* host panel: tracks, gift editor, details */
+  function renderTrackGrid() {
+    var grid = $("trackGrid");
+    grid.innerHTML = "";
+    Object.keys(TRACKS).forEach(function (id) {
+      var btn = document.createElement("button");
+      btn.className = "track-btn";
+      btn.dataset.track = id;
+      btn.innerHTML = TRACKS[id].label + "<small>" + TRACKS[id].sub + "</small>";
+      btn.addEventListener("click", function () {
+        ensureAudio();
+        if (musicOn && currentTrack === id) {
+          setMusic(false);
+          sendControl({ cmd: "music", on: false, track: id });
+        } else {
+          setMusic(true, id);
+          sendControl({ cmd: "music", on: true, track: id });
+        }
+      });
+      grid.appendChild(btn);
+    });
+    refreshMusicUI();
+  }
+  var TIER_ORDER = ["drink", "outfit", "table", "spotlight", "spark", "vip", "dj", "castle"];
+  function renderGiftEditor() {
+    var list = $("giftEditList");
+    if (!list) return;
+    list.innerHTML = "";
+    TIER_ORDER.forEach(function (tier) {
+      var row = document.createElement("div");
+      row.className = "gift-edit-row";
+      var fx = document.createElement("div");
+      fx.className = "fx";
+      var labelInput = document.createElement("input");
+      labelInput.type = "text";
+      labelInput.maxLength = 48;
+      labelInput.value = SETTINGS.tiers[tier].label;
+      labelInput.setAttribute("aria-label", "اسم الهدية وتأثيرها");
+      labelInput.style.cssText = "width:100%;text-align:start;color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07);font-size:13.5px";
+      labelInput.addEventListener("change", function () {
+        var v = labelInput.value.trim();
+        if (!v) { labelInput.value = SETTINGS.tiers[tier].label; return; }
+        SETTINGS.tiers[tier].label = v;
+        sendSettings();
+        toast("اتعدل اسم الهدية وتأثيرها: " + v);
+      });
+      var fxSmall = document.createElement("small");
+      fxSmall.textContent = "الاسم والتأثير — وتبدأ من";
+      fx.appendChild(labelInput);
+      fx.appendChild(fxSmall);
+      var input = document.createElement("input");
+      input.type = "number"; input.min = "1"; input.step = "1";
+      input.value = tierMin(tier);
+      input.setAttribute("aria-label", "أقل عملات لهدية " + SETTINGS.tiers[tier].label);
+      input.addEventListener("change", function () {
+        var v = Math.max(1, Math.round(+input.value || 1));
+        input.value = v;
+        SETTINGS.tiers[tier].min = v;
+        drawScreens();
+        sendSettings();
+        toast(SETTINGS.tiers[tier].label + " بقت تبدأ من " + arNum(v) + " عملة");
+      });
+      var coins = document.createElement("span");
+      coins.className = "coins-label";
+      coins.textContent = "عملة";
+      var test = document.createElement("button");
+      test.className = "test-btn";
+      test.textContent = "تجربة";
+      test.addEventListener("click", function () {
+        ensureAudio();
+        testGift(tier);
+        sendControl({ cmd: "test-gift", tier: tier });
+      });
+      row.appendChild(fx); row.appendChild(input); row.appendChild(coins); row.appendChild(test);
+      list.appendChild(row);
+    });
+  }
+  function editableRow(fields, onTest, testLabel) {
+    var row = document.createElement("div");
+    row.className = "gift-edit-row";
+    row.style.flexWrap = "wrap";
+    fields.forEach(function (f) {
+      var input = document.createElement("input");
+      input.type = "text";
+      input.value = f.value;
+      input.maxLength = f.maxLength || 48;
+      input.setAttribute("aria-label", f.aria);
+      input.style.cssText = "width:auto;flex:" + (f.flex || 1) + ";min-width:96px;text-align:start;color:#fff;" +
+        "border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07);font-size:13.5px";
+      input.addEventListener("change", function () { f.onChange(input.value.trim(), input); });
+      row.appendChild(input);
+    });
+    var test = document.createElement("button");
+    test.className = "test-btn";
+    test.textContent = testLabel || "تجربة";
+    test.addEventListener("click", onTest);
+    row.appendChild(test);
+    return row;
+  }
+  function toggleBtn(isOn, onToggle) {
+    var btn = document.createElement("button");
+    btn.className = "test-btn";
+    btn.textContent = isOn ? "شغال" : "مقفول";
+    btn.style.background = isOn ? "linear-gradient(130deg,#1d7a4f,#2fbf71)" : "rgba(255,255,255,.14)";
+    btn.style.color = isOn ? "#04220f" : "#cfc9ee";
+    btn.addEventListener("click", onToggle);
+    return btn;
+  }
+  function renderCommandEditor() {
+    var list = $("commandEditList");
+    if (!list) return;
+    list.innerHTML = "";
+    Object.keys(SETTINGS.commands).forEach(function (id) {
+      var cmd = SETTINGS.commands[id];
+      var row = editableRow([
+        { value: cmd.label, aria: "نوع التفاعل", flex: 1, onChange: function (v, input) {
+            if (!v) { input.value = cmd.label; return; }
+            cmd.label = v; sendSettings();
+          } },
+        { value: cmd.code, aria: "كود الشات", flex: 1, maxLength: 24, onChange: function (v, input) {
+            if (!v) { input.value = cmd.code; return; }
+            cmd.code = v; sendSettings();
+            toast("الكود بقى: " + v);
+          } }
+      ], function () {
+        ensureAudio();
+        commandCooldowns = {};
+        runChatCommand(id, "تجربة");
+        sendControl({ cmd: "chat-command", action: id, user: "تجربة" });
+      });
+      row.insertBefore(toggleBtn(cmd.on, function () {
+        cmd.on = !cmd.on; sendSettings(); renderCommandEditor();
+      }), row.lastChild);
+      list.appendChild(row);
+    });
+  }
+  function renderPlaceEditor() {
+    var list = $("placeEditList");
+    if (!list) return;
+    list.innerHTML = "";
+    Object.keys(SETTINGS.places).forEach(function (id) {
+      var place = SETTINGS.places[id];
+      var row = editableRow([
+        { value: place.label, aria: "اسم المكان", flex: 1, onChange: function (v, input) {
+            if (!v) { input.value = place.label; return; }
+            place.label = v; sendSettings();
+          } },
+        { value: place.aliases, aria: "كلمات المكان", flex: 2, maxLength: 140, onChange: function (v) {
+            place.aliases = v; sendSettings();
+            toast("كلمات «" + place.label + "» اتحدثت");
+          } }
+      ], function () {
+        ensureAudio();
+        var entry = entryForChatUser("تجربة");
+        if (entry) moveEntryToPlace(entry, id);
+        sendControl({ cmd: "move", place: id, user: "تجربة" });
+      }, "روح");
+      row.insertBefore(toggleBtn(place.on, function () {
+        place.on = !place.on; sendSettings(); renderPlaceEditor();
+      }), row.lastChild);
+      list.appendChild(row);
+    });
+  }
+  renderTrackGrid();
+  renderGiftEditor();
+  renderCommandEditor();
+  renderPlaceEditor();
+  refreshSongUI();
+
+  $("musicStopBtn").addEventListener("click", function () {
+    setMusic(false);
+    sendControl({ cmd: "music", on: false, track: currentTrack });
+  });
+  $("volumeRange").addEventListener("input", function () {
+    setVolume(+this.value / 100);
+    sendControl({ cmd: "volume", value: musicVolume });
+  });
+  $("songFiles").addEventListener("change", function () {
+    songList = Array.from(this.files || []).map(function (f) { return { name: f.name, file: f }; });
+    songIdx = 0;
+    refreshSongUI();
+    if (songList.length) toast("اخترت " + arNum(songList.length) + " أغنية — دوس تشغيل الأغنية");
+  });
+  $("songPlayBtn").addEventListener("click", function () {
+    ensureAudio();
+    if (songPlaying) {
+      if (songAudio) songAudio.pause();
+      songPlaying = false;
+      refreshSongUI();
+      sendControl({ cmd: "song-pause" });
+    } else if (songAudio && songAudio.src && !songAudio.ended && songAudio.currentTime > 0) {
+      var p = songAudio.play();
+      if (p && p.catch) p.catch(function () {});
+      songPlaying = true;
+      refreshSongUI();
+      sendControl({ cmd: "song-resume" });
+    } else {
+      playSongAt(songIdx, true);
+    }
+  });
+  $("songNextBtn").addEventListener("click", function () { playSongAt(songIdx + 1, true); });
+  $("songStopBtn").addEventListener("click", function () {
+    stopSong(true);
+    if (songAudio) songAudio.currentTime = 0;
+  });
+  $("announceBtn").addEventListener("click", function () {
+    var text = $("announceInput").value.trim();
+    if (!text) { toast("اكتب الرسالة الأول"); return; }
+    announce(text);
+    sendControl({ cmd: "announce", text: text });
+  });
+  function applyDetailsFromInputs() {
+    applySettings({
+      cafeName: $("cafeNameInput").value.trim() || "شارع احلام العصر",
+      welcome: $("welcomeInput").value.trim() || SETTINGS.welcome,
+      vipMinutes: +$("vipMinutesInput").value || SETTINGS.vipMinutes
+    });
+    sendSettings();
+    toast("اتطبقت التفاصيل — الاسم باين على لافتة الكافيه وشاشة المشاهدين");
+  }
+  $("applyDetailsBtn").addEventListener("click", applyDetailsFromInputs);
+
+  function setAspect(value, send) {
+    document.body.dataset.aspect = value;
+    document.querySelectorAll("#aspectSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.aspect === value);
+    });
+    requestAnimationFrame(function () {
+      resize();
+      if (value === "vertical") goView("vip");
+      else if (value === "wide") goView("all");
+    });
+    if (send) sendControl({ cmd: "aspect", value: value });
+  }
+
+  function applyMode(mode) {
+    if (mode === "viewer") {
+      controls.enabled = false;
+      announceViewerAlive();
+      sendControl({ cmd: "viewer-alive" });
+    } else if (mode === "host") {
+      controls.enabled = true;
+      document.body.classList.remove("panel-collapsed");
+      $("collapseBtn").textContent = "طي اللوحة";
+      refreshMusicUI();
+      refreshSongUI();
+      updateViewerStatus();
+      sendControl({ cmd: "host-hello" });
+    } else {
+      controls.enabled = false;
+    }
+  }
+  window.__cafeApplyMode = applyMode;
+
   /* ================= UI wiring ================= */
-  document.querySelectorAll("#tabs button").forEach(function (btn) {
+  document.querySelectorAll("#tabs button[data-tab]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      document.body.classList.remove("panel-collapsed");
+      $("collapseBtn").textContent = "طي اللوحة";
+      document.querySelectorAll("#tabs button[data-tab]").forEach(function (b) { b.classList.toggle("on", b === btn); });
       document.querySelectorAll(".tabpage").forEach(function (p) {
         p.classList.toggle("on", p.id === "page-" + btn.dataset.tab);
       });
@@ -2675,34 +3873,19 @@ function initCafe() {
     this.textContent = collapsed ? "إظهار" : "طي اللوحة";
   });
   document.querySelectorAll("#aspectSeg button").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.body.dataset.aspect = btn.dataset.aspect;
-      document.querySelectorAll("#aspectSeg button").forEach(function (b) { b.classList.toggle("on", b === btn); });
-      requestAnimationFrame(function () {
-        resize();
-        if (btn.dataset.aspect === "vertical") goView("vip");
-        else if (btn.dataset.aspect === "wide") goView("all");
-      });
-    });
+    btn.addEventListener("click", function () { setAspect(btn.dataset.aspect, true); });
   });
 
   $("broadcastBtn").addEventListener("click", function () {
-    var on = document.body.classList.toggle("broadcast");
-    this.classList.toggle("on", on);
-    this.textContent = on ? "خروج من وضع البث" : "وضع البث";
-    $("guidesBtn").hidden = !on;
-    if (on) {
-      document.querySelector('#tabs button[data-tab="connect"]').click();
-      document.body.classList.add("guides-on");
-      $("guidesBtn").classList.add("on");
-      toast("وضع البث: شاشة نضيفة — شارك الشاشة دي في اللايف والأحداث الحقيقية هتدخل لوحدها");
-    }
+    window.__cafeSetMode("viewer");
   });
   $("guidesBtn").addEventListener("click", function () {
     var on = document.body.classList.toggle("guides-on");
     this.classList.toggle("on", on);
   });
-  $("musicBtn").addEventListener("click", function () { setMusic(!musicOn); });
+  $("musicBtn").addEventListener("click", function () {
+    document.querySelector('#tabs button[data-tab="music"]').click();
+  });
 
   /* camera views + cinematic tour */
   var camTween = null, tourOn = false, tourT = 0;
@@ -2741,9 +3924,11 @@ function initCafe() {
         document.querySelectorAll("#views button").forEach(function (b) {
           b.classList.toggle("on", tourOn && b === btn);
         });
-        toast(tourOn ? "جولة الكاميرا شغالة — اسحب في أي وقت عشان توقفها" : "وقفت الجولة");
+        toast(tourOn ? "جولة الكاميرا شغالة على شاشة المشاهدين" : "وقفت الجولة");
+        sendControl({ cmd: "tour", on: tourOn });
       } else {
         goView(btn.dataset.view);
+        sendControl({ cmd: "view", name: btn.dataset.view });
       }
     });
   });
@@ -2807,6 +3992,46 @@ function initCafe() {
         if (p !== bartender) {
           p.armL.rotation.x = Math.sin(t * 1.4 + ph) * 0.08 * amp;
         }
+      }
+    }
+    /* cold-spark celebration pose: gun arm raised high, head up, bouncing */
+    var nowMs2 = Date.now();
+    for (var j = 0; j < people.length; j++) {
+      var sp2 = people[j];
+      if (sp2.sparkUntil > nowMs2) {
+        var remain = (sp2.sparkUntil - nowMs2) / 1000;
+        var raise = Math.min(1, remain / 0.45); /* ease the arm down at the end */
+        sp2.armR.rotation.x = -0.55 + (-2.9 + 0.55) * raise + Math.sin(t * 26 + sp2.phase) * 0.045 * raise;
+        sp2.armR.rotation.z = 0.3 * raise;
+        sp2.armL.rotation.x = -2.2 * raise + Math.sin(t * 4.4 + sp2.phase) * 0.35;
+        sp2.headG.rotation.x = -0.38 * raise;
+        sp2.upper.rotation.z = Math.sin(t * 4.4 + sp2.phase) * 0.07;
+        if (sp2.mode !== "sit") sp2.group.position.y = sp2.baseY + Math.abs(Math.sin(t * 4.4 + sp2.phase)) * 0.1 * amp;
+      }
+    }
+    for (var k2 = 0; k2 < people.length; k2++) {
+      var pp = people[k2];
+      if (pp.waveUntil > nowMs2 && pp.sparkUntil <= nowMs2) {
+        pp.armR.rotation.x = -2.65;
+        pp.armR.rotation.z = 0.35 + Math.sin(t * 9 + pp.phase) * 0.45;
+        pp.headG.rotation.z = Math.sin(t * 4.5 + pp.phase) * 0.12;
+      } else if (pp.clapUntil > nowMs2 && pp.sparkUntil <= nowMs2) {
+        var clapSwing = Math.sin(t * 11 + pp.phase) * 0.38;
+        pp.armL.rotation.x = -1.45; pp.armR.rotation.x = -1.45;
+        pp.armL.rotation.z = -0.55 + clapSwing;
+        pp.armR.rotation.z = 0.55 - clapSwing;
+        pp.headG.rotation.x = Math.abs(Math.sin(t * 5.5 + pp.phase)) * 0.16;
+      }
+    }
+    for (var k3 = 0; k3 < people.length; k3++) {
+      var po = people[k3];
+      if (po.orderUntil > nowMs2 && po.sparkUntil <= nowMs2 && po.waveUntil <= nowMs2) {
+        po.armR.rotation.x = -1.25;
+        po.armR.rotation.z = 0.25;
+      }
+      if (po.jumpUntil > nowMs2 && po.mode !== "sit") {
+        po.group.position.y = po.baseY + Math.abs(Math.sin(t * 7 + po.phase)) * 0.42 * amp;
+        po.armL.rotation.x = -2.6; po.armR.rotation.x = -2.6;
       }
     }
     /* bartender shakes a drink */
@@ -2928,16 +4153,17 @@ function initCafe() {
 
   /* ================= Init ================= */
   if (stage.clientWidth / Math.max(1, stage.clientHeight) < 0.75) {
-    camera.position.set(0, 7.1, 17.7);
-    controls.target.set(0, 1.0, -6.5);
+    camera.position.set(0, 5.6, 18.6);
+    controls.target.set(0, 1.7, -7);
   }
   drawScreens();
   updateHUD();
   $("viewers").textContent = arNum(viewers);
+  applyMode(cafeMode());
   frame();
   connectLive(); /* auto-connect to the real @gamal.manga bridge on open */
   delay(0.8, function () {
-    toast("بنتصل تلقائيًا ببث @gamal.manga الحقيقي — اطلع لايف والأحداث هتدخل الكافيه لوحدها");
+    if (isHost()) toast("دخولك انت جاهز — شاشة المشاهدين تتعرض في اللايف، وانت تتحكم من هنا");
   });
   delay(1.4, function () {
     spawnFloaters(heartTex2, 10, { x0: -6, x1: 6, y0: 1.4, y1: 2.4, z0: -6, z1: 8 }, 1.1, 0.36, 3.4);

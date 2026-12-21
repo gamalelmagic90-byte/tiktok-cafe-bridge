@@ -16,6 +16,7 @@ function tierFor(coins) {
   if (coins >= 29999) return 'castle';      // Lion / Universe: club takeover
   if (coins >= 1000) return 'dj';           // Galaxy: DJ takeover
   if (coins >= 299) return 'vip';           // scarce timed VIP seat
+  if (coins >= 199) return 'spark';         // spark gun fountain
   if (coins >= 100) return 'spotlight';     // dance spotlight
   if (coins >= 30) return 'table';          // table upgrade
   if (coins >= 5) return 'outfit';          // outfit / emote
@@ -97,6 +98,24 @@ const SIM = {
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  if (req.url === '/admin' && req.method === 'POST') {
+    // Host control from his phone -> relayed to viewer screen on any device via SSE.
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 200000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const msg = JSON.parse(body || '{}');
+        if (!msg.cmd) throw new Error('no cmd');
+        emit('admin', { msg });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, clients: clients.size }));
+      } catch (e) { res.writeHead(400); res.end('bad admin message'); }
+    });
+    return;
+  }
   if (req.url === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write(`data: ${JSON.stringify({ type: 'hello', username: USERNAME || null })}\n\n`);

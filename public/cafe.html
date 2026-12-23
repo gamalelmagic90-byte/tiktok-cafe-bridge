@@ -274,6 +274,27 @@
     opacity: 1; transition: opacity .6s;
   }
   body.mode-viewer #exitCorner { display: block; }
+  /* Real-cafe camera buttons on the viewer screen: needed on the same
+     device that goes live so the browser lets the camera open. They fade
+     away like the exit button so the broadcast stays clean. */
+  #camCorner {
+    position: fixed; z-index: 40; display: none; gap: 7px; flex-wrap: wrap;
+    justify-content: flex-end; max-width: 94vw;
+    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    inset-inline-end: 10px; opacity: 1; transition: opacity .6s;
+  }
+  body.mode-viewer #camCorner { display: flex; }
+  body.mode-viewer #camCorner.dimmed { opacity: .12; }
+  #camCorner button {
+    min-height: 44px; padding: 8px 16px; border-radius: 999px;
+    background: rgba(31,15,18,.85); border: 1.5px solid rgba(255,205,100,.65);
+    color: #fff7e0; font-weight: 900; font-size: 14px; backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  #camCorner button.on { background: linear-gradient(120deg, #b91c1c, #581c87); border-color: transparent; }
+  #camCorner button.asking { animation: camAsk 1s ease-in-out infinite; }
+  @keyframes camAsk { 50% { transform: scale(1.07); border-color: #fff; } }
+  @media (prefers-reduced-motion: reduce) { #camCorner button.asking { animation: none; } }
   /* Fades almost away during the live so viewers barely see it;
      any tap on the screen brings it back. */
   body.mode-viewer #exitCorner.dimmed { opacity: .12; }
@@ -608,6 +629,11 @@
   </div>
 </div>
 <button id="exitCorner" aria-label="الرجوع لاختيار الدخول">رجوع</button>
+<div id="camCorner" aria-label="كاميرا الكافيه الحقيقي على الشاشة اللي ورا">
+  <button id="realCamBtn">كاميرا الكافيه الحقيقي</button>
+  <button id="flipCamBtn" hidden>قلب الكاميرا</button>
+  <button id="camOffBtn" hidden>إيقاف الكاميرا</button>
+</div>
 
 <header id="hud">
   <span class="pill"><span class="live-dot"></span> المشاهدين <b id="viewers">٠</b></span>
@@ -738,6 +764,16 @@
             <button id="disconnectBtn" class="tool-btn">قطع الاتصال</button>
           </div>
           <button id="startBroadcastBtn" class="primary-btn wide">حوّل التاب ده لشاشة المشاهدين</button>
+          <p class="host-section-title" style="margin-top:14px">الشاشة اللي في الخلفية — كاميرا حية</p>
+          <div class="connect-actions" style="margin-top:0">
+            <button id="screenCafeCamBtn" class="tool-btn on">كاميرا الكافيه</button>
+            <button id="screenRealCamBtn" class="tool-btn">كاميرا الكافيه الحقيقي</button>
+          </div>
+          <div class="connect-actions">
+            <button id="screenFlipBtn" class="tool-btn" hidden>قلب الكاميرا</button>
+            <button id="screenInfoBtn" class="tool-btn">شاشة الداعمين</button>
+          </div>
+          <p class="store-note" id="realCamStatus" style="margin-top:10px">الشاشة اللي ورا شغالة كاميرا حية جايبة الكافيه في البث. عشان تجيب الكافيه الحقيقي بكاميرا الموبايل، دوس «كاميرا الكافيه الحقيقي» على نفس الجهاز اللي هيتعرض في اللايف واسمح للكاميرا — ووجّه الموبايل للكافيه الحقيقي فتظهر صورته على الشاشة اللي ورا.</p>
           <p class="store-note" style="margin-top:10px">الربط بيقرأ التعليقات والهدايا باسم الحساب بس — من غير باسورد ومن غير ما تدّي أي كود لحد.</p>
         </div>
         <div class="connect-card">
@@ -1419,8 +1455,10 @@ function initCafe() {
         g.fillText(sub, cw / 2, ch * 0.78);
       }
     });
+    /* FrontSide only: a word seen from behind a sign reads mirrored,
+       so the back of every text sign stays invisible instead. */
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.FrontSide, depthWrite: false }));
     mesh.renderOrder = 6;
     return mesh;
   }
@@ -1625,7 +1663,7 @@ function initCafe() {
     var valance = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.52),
       new THREE.MeshStandardMaterial({
         map: side < 0 ? awningTex : awningTexR, transparent: true, alphaTest: 0.08,
-        side: THREE.DoubleSide, roughness: 0.85,
+        side: THREE.FrontSide, roughness: 0.85,
         emissive: 0xffffff, emissiveMap: side < 0 ? awningTex : awningTexR, emissiveIntensity: 0.22
       }));
     valance.position.set(side * 12.02, 3.42, zc);
@@ -1741,7 +1779,7 @@ function initCafe() {
     slope.rotation.x = 0.34;
     var valance = new THREE.Mesh(new THREE.PlaneGeometry(7.7, 0.52),
       new THREE.MeshStandardMaterial({ map: awningTex, transparent: true, alphaTest: 0.08,
-        side: THREE.DoubleSide, roughness: 0.85, emissive: 0xffffff, emissiveMap: awningTex, emissiveIntensity: 0.22 }));
+        side: THREE.FrontSide, roughness: 0.85, emissive: 0xffffff, emissiveMap: awningTex, emissiveIntensity: 0.22 }));
     valance.position.set(0, 3.42, 0.98); g.add(valance);
     var cornerSign = textSignPlane("أحلام العصر الحديث", 5.6, 1.0, "#f5b942", "rgba(24,10,6,.88)");
     cornerSign.position.set(0.55, 8.05, 0.18); g.add(cornerSign);
@@ -2046,8 +2084,10 @@ function initCafe() {
     }
     draw();
     cafeSignRedraws.push(draw);
+    /* FrontSide only — the door word must never read mirrored from
+       behind (the opening camera sits right behind the entrance sign). */
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW, planeH),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.FrontSide, depthWrite: false }));
     mesh.renderOrder = 6;
     return mesh;
   }
@@ -2113,6 +2153,13 @@ function initCafe() {
   sideScreenCanvas.width = 512; sideScreenCanvas.height = 640;
   var sideScreenTex = new THREE.CanvasTexture(sideScreenCanvas);
   sideScreenTex.colorSpace = THREE.SRGBColorSpace;
+  /* the big background screen is a live camera (see below); this overlay
+     carries the LIVE badge, the cafe name and the last gift over it */
+  var screenOverlayCanvas = document.createElement("canvas");
+  screenOverlayCanvas.width = 1024; screenOverlayCanvas.height = 400;
+  var screenOverlayTex = new THREE.CanvasTexture(screenOverlayCanvas);
+  screenOverlayTex.colorSpace = THREE.SRGBColorSpace;
+  var bigScreen = null, bigScreenMat = null, screenOverlay = null;
 
   (function stageBuild() {
     /* raised wooden performance platform at the end of the alley */
@@ -2120,13 +2167,18 @@ function initCafe() {
     box(16.7, 0.07, 5.1, mat(0x711222, 0.96), 0, 0.73, -14.6);
     box(17, 0.1, 0.12, emissiveMat(0xd62839, 2.0), 0, 0.72, -11.95).castShadow = false;
     box(17, 0.05, 0.06, emissiveMat(0xf5b942, 1.5), 0, 0.58, -11.93).castShadow = false;
-    /* big screen */
+    /* big background screen: a live camera feed, not a still board */
     var frame = box(13.4, 5.3, 0.28, darkWoodMat, 0, 4.6, -17.15);
     frame.castShadow = false;
-    var screen = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 4.9),
-      new THREE.MeshBasicMaterial({ map: screenTex }));
-    screen.position.set(0, 4.6, -16.99);
-    scene.add(screen);
+    bigScreenMat = new THREE.MeshBasicMaterial({ map: screenTex });
+    bigScreen = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 4.9), bigScreenMat);
+    bigScreen.position.set(0, 4.6, -16.99);
+    scene.add(bigScreen);
+    screenOverlay = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 4.9),
+      new THREE.MeshBasicMaterial({ map: screenOverlayTex, transparent: true, depthWrite: false, toneMapped: false }));
+    screenOverlay.position.set(0, 4.6, -16.96);
+    screenOverlay.renderOrder = 5;
+    scene.add(screenOverlay);
     /* side screens: the left one sits on the angled corner facade */
     [-10.6, 10.6].forEach(function (x) {
       var onCorner = x < 0;
@@ -2188,6 +2240,203 @@ function initCafe() {
       lens.castShadow = false;
     });
   })();
+
+  /* ================= Background screen = live camera =================
+     Default: a second camera inside the cafe films the alley, the tables
+     and the guests, and that live picture plays on the big screen at the
+     back during the broadcast. One tap switches the same screen to the
+     phone camera, so the real cafe (or the host) appears on it live. */
+  var SCREEN_ASPECT = 12.8 / 4.9;
+  var screenMode = "cafe"; /* cafe | real | info */
+  var cafeCam = new THREE.PerspectiveCamera(55, SCREEN_ASPECT, 0.1, 90);
+  cafeCam.position.set(0, 4.6, 13.5);
+  var cafeCamTarget = new THREE.WebGLRenderTarget(640, 245);
+  var cafeCamFrame = 0;
+  cafeCamTarget.texture.minFilter = THREE.LinearFilter;
+  cafeCamTarget.texture.generateMipmaps = false;
+  var realCamVideo = document.createElement("video");
+  realCamVideo.muted = true;
+  realCamVideo.autoplay = true;
+  realCamVideo.playsInline = true;
+  realCamVideo.setAttribute("playsinline", "");
+  var realCamTex = new THREE.VideoTexture(realCamVideo);
+  realCamTex.colorSpace = THREE.SRGBColorSpace;
+  realCamTex.minFilter = THREE.LinearFilter;
+  realCamTex.generateMipmaps = false;
+  var realCamStream = null, realCamFacing = "environment", realCamStarting = false;
+
+  function drawScreenOverlay() {
+    var g = screenOverlayCanvas.getContext("2d"), w = 1024, h = 400;
+    g.clearRect(0, 0, w, h);
+    if (screenMode === "info") { screenOverlayTex.needsUpdate = true; return; }
+    /* LIVE badge, top corner — like a broadcast camera feed */
+    g.direction = "rtl";
+    var badge = screenMode === "real" ? "مباشر — الكافيه الحقيقي" : "مباشر — كاميرا الكافيه";
+    g.font = "900 34px Cairo, Tahoma, sans-serif";
+    var bw = g.measureText(badge).width + 86;
+    g.fillStyle = "rgba(10,5,8,.62)";
+    if (g.roundRect) { g.beginPath(); g.roundRect(w - bw - 22, 20, bw, 58, 29); g.fill(); }
+    else g.fillRect(w - bw - 22, 20, bw, 58);
+    g.fillStyle = "#fe2c55";
+    g.beginPath(); g.arc(w - 56, 49, 13, 0, 7); g.fill();
+    g.fillStyle = "#ffffff"; g.textAlign = "right"; g.textBaseline = "middle";
+    g.fillText(badge, w - 82, 51);
+    /* lower third: cafe name + last gift, over the camera picture */
+    var grad = g.createLinearGradient(0, h - 118, 0, h);
+    grad.addColorStop(0, "rgba(12,5,10,0)");
+    grad.addColorStop(1, "rgba(12,5,10,.82)");
+    g.fillStyle = grad; g.fillRect(0, h - 118, w, 118);
+    g.textAlign = "center";
+    g.fillStyle = "#ffd94d";
+    g.font = "900 44px Cairo, Tahoma, sans-serif";
+    g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 12;
+    g.fillText(SETTINGS.cafeName, w / 2, h - 68);
+    if (lastGiftText) {
+      g.fillStyle = "#ffffff";
+      g.font = "900 38px Cairo, Tahoma, sans-serif";
+      g.fillText(lastGiftText, w / 2, h - 24);
+    }
+    g.shadowBlur = 0;
+    screenOverlayTex.needsUpdate = true;
+  }
+
+  function refreshCamUI() {
+    var status = $("realCamStatus");
+    if (status) {
+      status.textContent =
+        screenMode === "real"
+          ? "كاميرا الموبايل شغالة على الشاشة اللي ورا — الكافيه الحقيقي ظاهر في البث دلوقتي. «قلب الكاميرا» بيبدّل بين الكاميرا الخلفية والأمامية، و«كاميرا الكافيه» بيرجع لصورة الكافيه نفسه."
+          : screenMode === "info"
+            ? "الشاشة اللي ورا على وضع الداعمين. دوس «كاميرا الكافيه» عشان ترجع كاميرا حية جايبة الكافيه، أو «كاميرا الكافيه الحقيقي» عشان تجيب الكافيه الحقيقي بكاميرا الموبايل."
+            : "الشاشة اللي ورا شغالة كاميرا حية جايبة الكافيه في البث. عشان تجيب الكافيه الحقيقي بكاميرا الموبايل، دوس «كاميرا الكافيه الحقيقي» على نفس الجهاز اللي هيتعرض في اللايف واسمح للكاميرا — ووجّه الموبايل للكافيه الحقيقي فتظهر صورته على الشاشة اللي ورا.";
+    }
+    [["screenCafeCamBtn", screenMode === "cafe"],
+     ["screenRealCamBtn", screenMode === "real"],
+     ["screenInfoBtn", screenMode === "info"]].forEach(function (pair) {
+      var b = $(pair[0]);
+      if (b) b.classList.toggle("on", pair[1]);
+    });
+    var flip = $("screenFlipBtn");
+    if (flip) flip.hidden = screenMode !== "real";
+    var vBtn = $("realCamBtn"), vFlip = $("flipCamBtn"), vOff = $("camOffBtn");
+    if (vBtn) {
+      vBtn.classList.toggle("on", screenMode === "real");
+      vBtn.textContent = screenMode === "real" ? "الكاميرا الحقيقية شغالة" : "كاميرا الكافيه الحقيقي";
+    }
+    if (vFlip) vFlip.hidden = screenMode !== "real";
+    if (vOff) vOff.hidden = screenMode !== "real";
+  }
+
+  function stopRealCamTracks() {
+    if (realCamStream) {
+      realCamStream.getTracks().forEach(function (tr) { tr.stop(); });
+      realCamStream = null;
+    }
+    realCamVideo.srcObject = null;
+  }
+
+  function setScreenMode(mode) {
+    if (mode !== "cafe" && mode !== "info") return;
+    stopRealCamTracks();
+    screenMode = mode;
+    bigScreenMat.map = mode === "cafe" ? cafeCamTarget.texture : screenTex;
+    bigScreenMat.toneMapped = mode === "cafe";
+    bigScreenMat.needsUpdate = true;
+    if (screenOverlay) screenOverlay.visible = mode !== "info";
+    drawScreenOverlay();
+    refreshCamUI();
+  }
+
+  function fitRealCamTexture() {
+    var vw = realCamVideo.videoWidth, vh = realCamVideo.videoHeight;
+    if (!vw || !vh) return;
+    /* cover-crop the phone picture into the wide screen without
+       stretching it and without mirroring it, so any word in the real
+       cafe reads the right way round in the broadcast */
+    var va = vw / vh;
+    if (va > SCREEN_ASPECT) {
+      realCamTex.repeat.set(SCREEN_ASPECT / va, 1);
+      realCamTex.offset.set((1 - SCREEN_ASPECT / va) / 2, 0);
+    } else {
+      realCamTex.repeat.set(1, va / SCREEN_ASPECT);
+      realCamTex.offset.set(0, (1 - va / SCREEN_ASPECT) / 2);
+    }
+    realCamTex.needsUpdate = true;
+  }
+  realCamVideo.addEventListener("loadedmetadata", fitRealCamTexture);
+  realCamVideo.addEventListener("resize", fitRealCamTexture);
+
+  function startRealCam(facing) {
+    if (realCamStarting) return;
+    realCamFacing = facing || realCamFacing;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("المتصفح ده مش سامح بفتح الكاميرا هنا — افتح الصفحة في متصفح الموبايل نفسه");
+      var st = $("realCamStatus");
+      if (st) st.textContent = "المتصفح ده مش سامح بفتح الكاميرا من هنا. افتح نفس الرابط في متصفح الموبايل (سفاري أو كروم) ودوس «كاميرا الكافيه الحقيقي» واسمح للكاميرا.";
+      return;
+    }
+    realCamStarting = true;
+    var st2 = $("realCamStatus");
+    if (st2) st2.textContent = "بنفتح الكاميرا… لو ظهر طلب سماح دوس «سماح» عشان الكافيه الحقيقي يظهر على الشاشة اللي ورا.";
+    stopRealCamTracks();
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: realCamFacing },
+        width: { ideal: 1280 }, height: { ideal: 720 }
+      }
+    }).then(function (stream) {
+      realCamStarting = false;
+      realCamStream = stream;
+      realCamVideo.srcObject = stream;
+      var p = realCamVideo.play();
+      if (p && p.catch) p.catch(function () {});
+      stream.getVideoTracks().forEach(function (tr) {
+        tr.addEventListener("ended", function () {
+          if (screenMode === "real") setScreenMode("cafe");
+        });
+      });
+      screenMode = "real";
+      bigScreenMat.map = realCamTex;
+      bigScreenMat.toneMapped = false;
+      bigScreenMat.needsUpdate = true;
+      if (screenOverlay) screenOverlay.visible = true;
+      fitRealCamTexture();
+      drawScreenOverlay();
+      refreshCamUI();
+      toast(realCamFacing === "environment"
+        ? "الكاميرا الخلفية شغالة — وجّه الموبايل للكافيه الحقيقي وهيظهر على الشاشة اللي ورا"
+        : "الكاميرا الأمامية شغالة — صورتك ظاهرة على الشاشة اللي ورا");
+    }).catch(function () {
+      realCamStarting = false;
+      setScreenMode("cafe");
+      toast("الكاميرا ما فتحتش — اسمح للكاميرا من إعدادات المتصفح وبعدين دوس تاني");
+      var st3 = $("realCamStatus");
+      if (st3) st3.textContent = "الكاميرا ما فتحتش، فالشاشة رجعت لكاميرا الكافيه. اسمح للكاميرا من إعدادات المتصفح للموقع ده، وبعدين دوس «كاميرا الكافيه الحقيقي» تاني على نفس الجهاز اللي هيتعرض في اللايف.";
+    });
+  }
+
+  /* the cafe camera slowly pans across the alley like a broadcast camera */
+  function renderCafeCam(t) {
+    cafeCam.position.set(
+      Math.sin(t * 0.11) * 5.6,
+      4.6 + Math.sin(t * 0.07) * 0.75,
+      13.6 + Math.cos(t * 0.09) * 1.6
+    );
+    cafeCam.lookAt(0, 1.85, -7.5);
+    bigScreen.visible = false;
+    if (screenOverlay) screenOverlay.visible = false;
+    renderer.setRenderTarget(cafeCamTarget);
+    renderer.render(scene, cafeCam);
+    renderer.setRenderTarget(null);
+    bigScreen.visible = true;
+    if (screenOverlay) screenOverlay.visible = screenMode !== "info";
+  }
+  /* start on the live cafe camera */
+  bigScreenMat.map = cafeCamTarget.texture;
+  bigScreenMat.toneMapped = true;
+  bigScreenMat.needsUpdate = true;
+  window.addEventListener("pagehide", stopRealCamTracks);
 
   /* moving light beams from the truss */
   var beams = [];
@@ -2470,7 +2719,7 @@ function initCafe() {
       g.fillText("محل الملابس", w / 2, 122);
     });
     var shopSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9),
-      new THREE.MeshBasicMaterial({ map: shopSignTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: shopSignTex, transparent: true, side: THREE.FrontSide, depthWrite: false }));
     shopSign.position.set(-12.55, 3.25, z);
     shopSign.rotation.y = Math.PI / 2;
     scene.add(shopSign);
@@ -3821,6 +4070,7 @@ function initCafe() {
       g.shadowBlur = 0;
     }
     screenTex.needsUpdate = true;
+    drawScreenOverlay();
 
     var sg = sideScreenCanvas.getContext("2d");
     sg.direction = "rtl";
@@ -5125,7 +5375,7 @@ function initCafe() {
       live.seenIds[d.id] = 1;
     }
     var type = String(d.type).toLowerCase().replace(/[^a-z]/g, "");
-    if (type === "admin") { if (window.__cafeControlMsg && d.msg) window.__cafeControlMsg({ data: d.msg }); return; }
+    if (type === "admin" && d.msg && window.__cafeControlMsg) { window.__cafeControlMsg({data:d.msg}); return; }
     var user = liveName(d);
     if (type === "hello") {
       live.retryMs = 3000; live.errorNoted = false;
@@ -5471,7 +5721,7 @@ function initCafe() {
   function sendControl(msg) {
     if (controlChannel) { try { controlChannel.postMessage(msg); } catch (e) {} }
     if (msg && msg.cmd !== "song" && msg.cmd !== "viewer-alive") {
-      try { fetch("https://tiktok-cafe-bridge-production.up.railway.app/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(msg) }).catch(function(){}); } catch (e) {}
+      try { fetch("https://tiktok-cafe-bridge-production.up.railway.app/admin", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(msg)}); } catch(e) {}
     }
   }
   function applySettings(next) {
@@ -5537,6 +5787,8 @@ function initCafe() {
       : "شاشة المشاهدين مش مفتوحة في تاب تاني لسه — افتح نفس الرابط في تاب تاني على نفس المتصفح واختار «شاشة المشاهدين» عشان تحكمك يوصلها";
     if (on && !viewerWasConnected && isHost()) {
       sendSettings();
+      if (screenMode === "cafe" || screenMode === "info")
+        sendControl({ cmd: "screen-mode", mode: screenMode });
       sendControl({ cmd: "music", on: musicOn, track: currentTrack });
       sendControl({ cmd: "volume", value: musicVolume });
     }
@@ -5585,6 +5837,12 @@ function initCafe() {
       else if (m.cmd === "view" && m.name) goView(m.name);
       else if (m.cmd === "tour") { tourOn = !!m.on; tourT = 0; }
       else if (m.cmd === "aspect" && m.value) setAspect(m.value, false);
+      else if (m.cmd === "screen-mode" && (m.mode === "cafe" || m.mode === "info")) setScreenMode(m.mode);
+      else if (m.cmd === "real-cam-request") {
+        /* the phone camera can only open from a tap on this device,
+           so light the camera button up for the host to tap here */
+        showCamButtons(true);
+      }
       else if (m.cmd === "test-gift" && SETTINGS.tiers[m.tier]) testGift(m.tier);
       else if (m.cmd === "outfit" && m.id) applyOutfitById(m.id);
       else if (m.cmd === "chat-command" && SETTINGS.commands[m.action]) runChatCommand(m.action, m.user || "تجربة");
@@ -5593,9 +5851,9 @@ function initCafe() {
         if (moveEntry) moveEntryToPlace(moveEntry, m.place);
       }
     };
-  if (controlChannel) controlChannel.onmessage = window.__cafeControlMsg;
   }
 
+  if (controlChannel) controlChannel.onmessage = window.__cafeControlMsg;
   /* host panel: tracks, gift editor, details */
   function renderTrackGrid() {
     var grid = $("trackGrid");
@@ -5862,6 +6120,7 @@ function initCafe() {
   function applyMode(mode) {
     if (mode === "viewer") {
       controls.enabled = false;
+      if (typeof showCamButtons === "function") showCamButtons(false);
       announceViewerAlive();
       sendControl({ cmd: "viewer-alive" });
     } else if (mode === "host") {
@@ -5901,6 +6160,55 @@ function initCafe() {
   $("broadcastBtn").addEventListener("click", function () {
     window.__cafeSetMode("viewer");
   });
+
+  /* background-screen camera controls (host panel + viewer corner) */
+  var camDimTimer = null;
+  function showCamButtons(asking) {
+    var corner = $("camCorner");
+    if (!corner) return;
+    corner.classList.remove("dimmed");
+    var btn = $("realCamBtn");
+    if (btn && asking && screenMode !== "real") btn.classList.add("asking");
+    clearTimeout(camDimTimer);
+    camDimTimer = setTimeout(function () {
+      corner.classList.add("dimmed");
+      if (btn) btn.classList.remove("asking");
+    }, asking ? 12000 : 5000);
+  }
+  document.addEventListener("pointerdown", function () {
+    if (isViewer()) showCamButtons(false);
+  });
+  $("screenCafeCamBtn").addEventListener("click", function () {
+    setScreenMode("cafe");
+    sendControl({ cmd: "screen-mode", mode: "cafe" });
+    toast("الشاشة اللي ورا بقت كاميرا حية جايبة الكافيه");
+  });
+  $("screenInfoBtn").addEventListener("click", function () {
+    setScreenMode("info");
+    sendControl({ cmd: "screen-mode", mode: "info" });
+    toast("الشاشة اللي ورا بقت شاشة الداعمين");
+  });
+  $("screenRealCamBtn").addEventListener("click", function () {
+    startRealCam("environment");
+    sendControl({ cmd: "real-cam-request" });
+  });
+  $("screenFlipBtn").addEventListener("click", function () {
+    startRealCam(realCamFacing === "environment" ? "user" : "environment");
+  });
+  $("realCamBtn").addEventListener("click", function () {
+    this.classList.remove("asking");
+    if (screenMode !== "real") startRealCam("environment");
+    showCamButtons(false);
+  });
+  $("flipCamBtn").addEventListener("click", function () {
+    startRealCam(realCamFacing === "environment" ? "user" : "environment");
+    showCamButtons(false);
+  });
+  $("camOffBtn").addEventListener("click", function () {
+    setScreenMode("cafe");
+    showCamButtons(false);
+  });
+  refreshCamUI();
   $("guidesBtn").addEventListener("click", function () {
     var on = document.body.classList.toggle("guides-on");
     this.classList.toggle("on", on);
@@ -6528,6 +6836,12 @@ function initCafe() {
         controls.autoRotate = !RM && (performance.now() - lastInteract > 9000);
       }
       controls.update();
+      /* one shadow pass per frame, shared by the cafe camera and the
+         main view, and the background screen refreshes every other
+         frame — a live picture without doubling the phone's work */
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+      if (screenMode === "cafe" && (++cafeCamFrame % 2 === 0)) renderCafeCam(t);
       renderer.render(scene, camera);
     } catch (err) {
       errBox.style.display = "block";

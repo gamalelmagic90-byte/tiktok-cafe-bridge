@@ -298,6 +298,16 @@
   /* Fades almost away during the live so viewers barely see it;
      any tap on the screen brings it back. */
   body.mode-viewer #exitCorner.dimmed { opacity: .12; }
+  /* real viewer count, small and clean on the broadcast screen */
+  #viewerCountPill {
+    position: fixed; z-index: 25; top: 10px; inset-inline-start: 10px;
+    display: none; align-items: center; gap: 6px;
+    background: rgba(16,11,40,.72); border: 1px solid rgba(255,205,100,.55);
+    color: #fff7e0; font-weight: 900; font-size: 14px;
+    border-radius: 999px; padding: 5px 12px; pointer-events: none;
+  }
+  body.mode-viewer #viewerCountPill { display: flex; }
+  #viewerCountPill .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #fe2c55; box-shadow: 0 0 8px #fe2c55; }
 
   /* ===== Announcement + toast ===== */
   #announce {
@@ -629,6 +639,7 @@
   </div>
 </div>
 <button id="exitCorner" aria-label="الرجوع لاختيار الدخول">رجوع</button>
+<div id="viewerCountPill" aria-label="عدد المشاهدين"><span class="live-dot"></span> المشاهدين <b id="viewersLive">٠</b></div>
 <div id="camCorner" aria-label="كاميرا الكافيه الحقيقي على الشاشة اللي ورا">
   <button id="realCamBtn">كاميرا الكافيه الحقيقي</button>
   <button id="flipCamBtn" hidden>قلب الكاميرا</button>
@@ -4242,7 +4253,9 @@ function initCafe() {
     });
     return free[0] || null;
   }
-  /* viewer enters free (comment/follow/likes or any first gift) and sits by name */
+  /* viewer enters free (join/comment/follow/likes or any first gift) and
+     stands by name in the middle of the cafe — never seated on entry.
+     A seat stays reserved for them if they later write 9 (اقعد). */
   function spawnSupporter(name) {
     var person = makePerson({ mode: "walk" });
     var lane = rand(-0.7, 0.7);
@@ -4255,9 +4268,15 @@ function initCafe() {
     };
     if (seat) seat.takenBy = entry;
     refreshNameSprite(entry);
-    var target = seat || { x: rand(-2.4, 2.4), y: 0, z: rand(-4.4, -2.8) };
-    walkPerson(entry, routeTo(entry, target, false), function () {
-      sitEntry(entry);
+    var spot = { x: rand(-2.2, 2.2), y: 0, z: rand(-3.9, -2.3) }; /* middle of the cafe */
+    walkPerson(entry, routeTo(entry, spot, false), function () {
+      person.setPose("stand");
+      person.mode = "idle";
+      person.groundY = 0;
+      person.group.position.y = 0;
+      person.group.rotation.y = 0; /* facing the camera / the live */
+      person.waveUntil = Date.now() + 2600;
+      person.excite = Math.max(person.excite, 2.6);
       var pos = person.group.position;
       burst(pos.x, pos.y + 1.7, pos.z, 34, [0x25f4ee, 0xffd94d, 0xffffff], 1.5, 2.1, 1.2, 3);
     });
@@ -4815,14 +4834,14 @@ function initCafe() {
       chatMessage("النظام", name + " عامل كومبو ×" + arNum(comboCount), true);
     }
     if (isNew) {
-      toast(name + " دخل وقعد باسمه — والهدية رفعته على طول");
+      toast(name + " دخل ووقف في النص باسمه — والهدية رفعته على طول");
       delay(1.6, function () { tierAction(gift, entry); });
     } else {
       tierAction(gift, entry);
     }
   }
 
-  /* free entry: comment / follow / likes seat the viewer by name */
+  /* free entry: join / comment / follow / likes stand the viewer by name in the middle */
   function freeEntry(kind, forcedName, quiet) {
     ensureAudio();
     var name = forcedName || nextSupporterName();
@@ -4841,7 +4860,7 @@ function initCafe() {
     supporters.set(name, entry);
     if (!quiet) {
       chatMessage(name, labels[kind] + " ودخل الكافيه", false);
-      toast(name + " " + labels[kind] + " ودخل مجانًا وقعد باسمه على طاولة");
+      toast(name + " " + labels[kind] + " ودخل مجانًا ووقف في النص باسمه");
     }
     spawnFloaters(heartTex2, 10, { x0: -5, x1: 5, y0: 1.4, y1: 2.4, z0: -4, z1: 10 }, 1.2, 0.36, 3.2);
     tone(659, 0.3, "triangle", 0.09); tone(880, 0.4, "triangle", 0.09, null, 0.09);
@@ -5275,9 +5294,12 @@ function initCafe() {
   var simOn = false;
 
   /* viewers counter (real count only, from the bridge) */
-  setInterval(function () {
+  function paintViewers() {
     $("viewers").textContent = arNum(viewers);
-  }, 2600);
+    var liveEl = $("viewersLive");
+    if (liveEl) liveEl.textContent = arNum(viewers);
+  }
+  setInterval(paintViewers, 2600);
 
   /* ================= TikTok live bridge (the real broadcast) =================
      Real bridge (Railway) streams JSON events over SSE for @gamal.manga:
@@ -5382,6 +5404,7 @@ function initCafe() {
       if (d.username) live.account = String(d.username).replace(/^@/, "");
       var wasUp = live.bridgeUp;
       bridgeWaiting(wasUp ? "" : "الموصّل الحقيقي رد — @" + live.account + "، مستنيين بداية اللايف");
+      if (+d.viewers > 0) { viewers = Math.round(+d.viewers); paintViewers(); }
       return;
     }
     if (type === "connected" || (type === "status" && (d.live || d.isLive || d.connected))) {
@@ -5413,7 +5436,7 @@ function initCafe() {
     if (type === "join") {
       var isNewJoin = !supporters.has(user);
       seatFreeViewer("join", user, true);
-      if (isNewJoin) chatMessage(user, "دخل الكافيه وقعد باسمه", false);
+      if (isNewJoin) chatMessage(user, "دخل الكافيه ووقف في النص باسمه", false);
       logEvent(user + " دخل الكافيه");
     } else if (type === "member") {
       var isNewMember = !supporters.has(user);
@@ -5465,8 +5488,8 @@ function initCafe() {
         (coins ? " (" + arNum(coins) + " عملة)" : "") +
         (combo > 1 ? " (كومبو ×" + arNum(combo) + ")" : ""));
     } else if (type === "viewers" || type === "roomuser") {
-      var count = Math.round(+d.count || +d.viewers || 0);
-      if (count > 0) { viewers = count; $("viewers").textContent = arNum(viewers); }
+      var count = Math.round(+d.count || +d.viewers || +d.totalUser || +d.total || 0);
+      if (count >= 0) { viewers = count; paintViewers(); }
     }
   }
   window.__cafeLiveEvent = handleLiveEvent;
